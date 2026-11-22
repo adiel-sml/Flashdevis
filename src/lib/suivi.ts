@@ -1,6 +1,6 @@
 // Suivi commercial : statut parlant de chaque devis, actions à faire, chiffres du tableau de bord, clients.
 import { partAcompte, totaux } from './calcul';
-import type { Devis, RegimeTva } from './types';
+import type { Client, Devis, RegimeTva } from './types';
 
 export const JOUR = 86_400_000;
 export const RELANCE_DEVIS_J = 7;     // un devis envoyé sans réponse depuis 7 jours est à relancer
@@ -95,10 +95,10 @@ export const devisDuMois = (devis: Devis[], maintenant = new Date()) => devis.fi
 export const initiales = (nom: string) => nom.replace(/^(m\.|mme|mlle|mr|monsieur|madame)\s+/i, '').split(/[\s-]+/).filter(Boolean).slice(0, 2).map(m => m[0]!.toUpperCase()).join('') || '?';
 export const cleClient = (nom: string) => nom.trim().toLowerCase().replace(/\s+/g, ' ');
 
-export interface FicheClient { cle: string; nom: string; telephone: string; email: string; adresse: string; devis: Devis[]; total: number; du: number; dernier: string }
+export interface FicheClient { id?: string; cle: string; nom: string; telephone: string; email: string; adresse: string; devis: Devis[]; total: number; du: number; dernier: string }
 
 // Clients déduits des devis (même nom = même client), du plus récent au plus ancien
-export function clients(devis: Devis[], regime: RegimeTva): FicheClient[] {
+export function clients(devis: Devis[], regime: RegimeTva, carnet: (Client & { id: string })[] = []): FicheClient[] {
   const parCle = new Map<string, FicheClient>();
   for (const d of [...devis].sort((a, b) => b.dateCreation.localeCompare(a.dateCreation))) {
     if (!d.client.nom.trim()) continue;
@@ -110,6 +110,12 @@ export function clients(devis: Devis[], regime: RegimeTva): FicheClient[] {
     if (e === 'payee' || e === 'facture') f.total += v; else if (d.acompte) f.total += ttcAcompte(d, regime);
     f.du += resteDu(d, regime);
     parCle.set(cle, f);
+  }
+  // le carnet complète ou corrige les coordonnées, et ajoute les clients qui n'ont pas encore de devis
+  for (const c of carnet) {
+    const cle = cleClient(c.nom);
+    const f = parCle.get(cle) ?? { cle, nom: c.nom.trim(), telephone: '', email: '', adresse: '', devis: [], total: 0, du: 0, dernier: '' };
+    parCle.set(cle, { ...f, id: c.id, telephone: c.telephone || f.telephone, email: c.email || f.email, adresse: c.adresse || f.adresse });
   }
   return [...parCle.values()];
 }

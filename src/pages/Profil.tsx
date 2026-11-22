@@ -221,8 +221,8 @@ function MesDonnees() {
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState('');
   const exporter = () => {
-    const { entreprise, tarifs, devis } = getEtat();
-    telecharger(`flashdevis-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ exporte_le: new Date().toISOString(), entreprise, tarifs, devis }, null, 2));
+    const { entreprise, tarifs, devis, clients } = getEtat();
+    telecharger(`flashdevis-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ exporte_le: new Date().toISOString(), entreprise, tarifs, devis, clients }, null, 2));
   };
   async function supprimer() {
     setEnvoi(true); setErreur('');

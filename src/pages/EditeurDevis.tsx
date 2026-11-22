@@ -25,7 +25,7 @@ function Etapes({ n }: { n: 1 | 2 }) {
 export default function EditeurDevis() {
   const { id: idDevis } = useParams();
   const [params] = useSearchParams();
-  const { entreprise, tarifs, devis } = useEtat();
+  const { entreprise, tarifs, devis, clients: carnet } = useEtat();
   const existant = idDevis ? getEtat().devis.find(d => d.id === idDevis) : undefined;
   const nav = useNavigate();
   // taux de TVA par défaut : celui que l'artisan utilise le plus dans ses devis
@@ -34,7 +34,7 @@ export default function EditeurDevis() {
     const n = new Map<number, number>(); for (const d of devis) for (const l of d.lignes) n.set(l.tauxTva, (n.get(l.tauxTva) ?? 0) + 1);
     return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 20;
   }, [devis, entreprise.regimeTva]);
-  const connus = useMemo(() => listeClients(devis, entreprise.regimeTva), [devis, entreprise.regimeTva]);
+  const connus = useMemo(() => listeClients(devis, entreprise.regimeTva, carnet), [devis, entreprise.regimeTva, carnet]);
   const prerempli = connus.find(c => c.cle === params.get('client'));
 
   const [etape, setEtape] = useState<1 | 2>(existant ? 2 : 1);

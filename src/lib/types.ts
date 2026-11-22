@@ -32,6 +32,8 @@ export interface Client {
   telephone: string;
 }
 
+export interface ClientCarnet extends Client { id: string }
+
 export interface Ligne {
   id: string;
   designation: string;

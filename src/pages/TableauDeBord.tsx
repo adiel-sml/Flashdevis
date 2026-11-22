@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Avatar, eurosRond } from '../components/Elements';
+import { CarteInstallation } from '../components/Installation';
 import { IcChevron, IcCoche, IcEnvoi, IcHorloge, IcMicro } from '../components/Icones';
 import { envoyerDevis, relancerAcompte, relancerDevis, relancerFacture } from '../lib/messages';
 import { enregistrerDevis, facturerDevis, useEtat } from '../lib/store';
@@ -63,6 +64,7 @@ export default function TableauDeBord() {
         <div><h1 className="text-[22px] font-extrabold tracking-tight">Bonjour{entreprise.nom ? `, ${entreprise.nom.split(' ')[0]}` : ''}</h1><p className="text-[13px] text-gris">{jour[0].toUpperCase() + jour.slice(1)}</p></div>
         <Link to="/app/profil" aria-label="Profil"><Avatar nom={entreprise.nom || 'F D'} sombre src={entreprise.logo} /></Link>
       </div>
+      <CarteInstallation />
 
       {devis.length === 0 ? (
         <section className="rounded-[22px] bg-encre-900 p-5 text-white">

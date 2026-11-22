@@ -38,6 +38,13 @@ describe('suivi', () => {
     const c = clients([devis({ statut: 'facture', facture: { numero: 'F', date: il(1), payee: false } }), devis({ client: { nom: 'mme  leroy', adresse: '', email: '', telephone: '0600' } })], 'normal');
     expect(c).toHaveLength(1); expect(c[0].du).toBe(120); expect(c[0].telephone).toBe('0600');
   });
+  it('le carnet corrige les coordonnées et ajoute les clients sans devis', () => {
+    const c = clients([devis({ client: { nom: 'Mme Leroy', adresse: 'Chantier A', email: 'vieux@x.fr', telephone: '' } })], 'normal',
+      [{ id: '1', nom: 'mme leroy', adresse: '', email: 'neuf@x.fr', telephone: '0611' }, { id: '2', nom: 'M. Petit', adresse: '', email: '', telephone: '0622' }]);
+    expect(c).toHaveLength(2);
+    expect(c[0]).toMatchObject({ id: '1', email: 'neuf@x.fr', telephone: '0611', adresse: 'Chantier A' });
+    expect(c[1]).toMatchObject({ id: '2', nom: 'M. Petit', devis: [] });
+  });
   it('prix habituels évoqués dans la dictée', () => {
     const t = tarifsEvoques('Remplacement du ballon d’eau chaude, groupe de sécurité neuf', [{ designation: 'Ballon 200 L' }, { designation: 'Groupe de sécurité' }, { designation: 'Peinture plafond' }]);
     expect(t.map(x => x.designation)).toEqual(['Groupe de sécurité', 'Ballon 200 L']);

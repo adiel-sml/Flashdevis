@@ -3,19 +3,20 @@
 import { useSyncExternalStore } from 'react';
 import { prochainNumero } from './calcul';
 import { supabase } from './supabase';
-import { entrepriseVide, type Devis, type Entreprise, type Tarif } from './types';
+import { cleClient } from './suivi';
+import { entrepriseVide, type ClientCarnet, type Devis, type Entreprise, type Tarif } from './types';
 
 export interface Abonnement { statut: string | null; fin: string | null }
-interface Etat { entreprise: Entreprise; tarifs: Tarif[]; devis: Devis[]; plan: 'gratuit' | 'pro'; abonnement: Abonnement; pret: boolean }
+interface Etat { entreprise: Entreprise; tarifs: Tarif[]; devis: Devis[]; clients: ClientCarnet[]; plan: 'gratuit' | 'pro'; abonnement: Abonnement; pret: boolean }
 const CLE = 'flashdevis:v1';
-const vide: Etat = { entreprise: entrepriseVide, tarifs: [], devis: [], plan: 'gratuit', abonnement: { statut: null, fin: null }, pret: false };
+const vide: Etat = { entreprise: entrepriseVide, tarifs: [], devis: [], clients: [], plan: 'gratuit', abonnement: { statut: null, fin: null }, pret: false };
 
 export class ErreurQuota extends Error { constructor() { super('Vous avez utilisé vos 3 devis gratuits du mois. Passez à l’offre Pro pour des devis illimités.'); } }
 
 function lireLocal(): Etat {
   try {
     const brut = localStorage.getItem(CLE);
-    if (brut) { const e = JSON.parse(brut); return { ...vide, entreprise: { ...entrepriseVide, ...e.entreprise }, tarifs: e.tarifs ?? [], devis: e.devis ?? [], pret: true }; }
+    if (brut) { const e = JSON.parse(brut); return { ...vide, entreprise: { ...entrepriseVide, ...e.entreprise }, tarifs: e.tarifs ?? [], devis: e.devis ?? [], clients: e.clients ?? [], pret: true }; }
   } catch { /* stockage indisponible */ }
   return { ...vide, pret: true };
 }
@@ -24,7 +25,7 @@ let etat: Etat = supabase ? vide : lireLocal();
 const abonnes = new Set<() => void>();
 function publier(suivant: Etat) {
   etat = suivant;
-  if (!supabase) { try { localStorage.setItem(CLE, JSON.stringify({ entreprise: etat.entreprise, tarifs: etat.tarifs, devis: etat.devis })); } catch { /* quota plein */ } }
+  if (!supabase) { try { localStorage.setItem(CLE, JSON.stringify({ entreprise: etat.entreprise, tarifs: etat.tarifs, devis: etat.devis, clients: etat.clients })); } catch { /* quota plein */ } }
   abonnes.forEach(f => f());
 }
 
@@ -61,13 +62,14 @@ const verifier = <T,>({ data, error }: { data: T; error: { message: string } | n
 // Charge toutes les données du compte connecté
 export async function charger() {
   if (!supabase) return;
-  const [e, t, d] = await Promise.all([
+  const [e, t, d, c] = await Promise.all([
     supabase.from('entreprises').select('*').single(),
     supabase.from('tarifs').select('*').order('maj_le'),
     supabase.from('devis').select('*').order('cree_le', { ascending: false }),
+    supabase.from('clients').select('id, nom, adresse, email, telephone'),   // sans la migration 0005, la table manque : carnet vide
   ]);
   const ent = verifier(e) as Ligne;
-  publier({ entreprise: versEntreprise(ent), plan: ent.plan as Etat['plan'], abonnement: { statut: (ent.abonnement_statut as string) ?? null, fin: (ent.abonnement_fin as string) ?? null }, tarifs: (verifier(t) as Ligne[]).map(versTarif), devis: (verifier(d) as Ligne[]).map(versDevis), pret: true });
+  publier({ entreprise: versEntreprise(ent), plan: ent.plan as Etat['plan'], abonnement: { statut: (ent.abonnement_statut as string) ?? null, fin: (ent.abonnement_fin as string) ?? null }, tarifs: (verifier(t) as Ligne[]).map(versTarif), devis: (verifier(d) as Ligne[]).map(versDevis), clients: c.error ? [] : (c.data as ClientCarnet[]), pret: true });
 }
 export const vider = () => publier({ ...vide, pret: false });
 
@@ -103,6 +105,17 @@ export async function enregistrerDevis(d: Devis): Promise<Devis> {
   }
   publier({ ...etat, devis: existe ? etat.devis.map(x => (x.id === final.id ? final : x)) : [final, ...etat.devis] });
   return final;
+}
+
+// Carnet de clients : crée ou modifie un client ; les devis pas encore signés reprennent son téléphone et son e-mail
+export async function enregistrerClient(c: ClientCarnet) {
+  const client = { ...c, nom: c.nom.trim(), email: c.email.trim(), telephone: c.telephone.trim() };
+  if (supabase) verifier(await supabase.from('clients').upsert({ ...client, maj_le: new Date().toISOString() }));
+  publier({ ...etat, clients: [...etat.clients.filter(x => x.id !== client.id), client] });
+  // l'adresse reste celle de chaque chantier ; un devis signé ou facturé ne change plus
+  for (const d of etat.devis.filter(d => cleClient(d.client.nom) === cleClient(client.nom) && !d.signature && !d.facture && !d.acompte
+    && (d.client.email !== client.email || d.client.telephone !== client.telephone)))
+    await enregistrerDevis({ ...d, client: { ...d.client, email: client.email, telephone: client.telephone } });
 }
 
 // Factures et factures d'acompte partagent la même suite de numéros

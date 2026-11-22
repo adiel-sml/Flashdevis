@@ -70,6 +70,7 @@ En local, la génération demande la fonction serveur : lancez `vercel dev` avec
    Puis, de la même façon, `supabase/migrations/0002_suivi.sql` (dates d'envoi et de paiement, ouvertures du lien de signature, utilisées par le tableau de bord).
    Puis `supabase/migrations/0003_lancement.sql` (logo de l'artisan, limite de rédactions par l'assistant tenue par la base).
    Puis `supabase/migrations/0004_acompte_notification.sql` (facture d'acompte, e-mail à l'artisan quand son client signe).
+   Puis `supabase/migrations/0005_clients.sql` (carnet de clients : ajout d'un client sans devis, téléphone et e-mail modifiables).
 3. **Authentication**, puis **URL Configuration** : mettre l'adresse du site Vercel dans **Site URL** et ajouter `https://<votre-site>/app` dans **Redirect URLs**.
 4. **Project Settings**, puis **API** : copier **Project URL** et la clé **anon public**.
 5. Dans Vercel, ajouter `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY`, puis redéployer. La clé anon est publique par conception : la sécurité repose sur les règles de la base. Ne jamais mettre la clé `service_role` dans l'appli.
