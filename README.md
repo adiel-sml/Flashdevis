@@ -92,7 +92,7 @@ Le service d'envoi intégré à Supabase est limité à quelques e-mails par heu
 
 ## Code de connexion dans l'e-mail
 
-L'appli installée sur iPhone ne partage pas la mémoire de Safari : le lien de connexion s'y ouvre, pas dans l'appli. L'écran « Regardez vos e-mails » accepte donc aussi le code à 6 chiffres. Dans Supabase, **Authentication**, puis **Emails**, **Templates** : ajouter `{{ .Token }}` dans les modèles **Magic Link** et **Confirm signup**.
+L'appli installée sur iPhone ne partage pas la mémoire de Safari : le lien de connexion s'y ouvre, pas dans l'appli. L'écran « Regardez vos e-mails » accepte donc aussi le code à 6 chiffres. Dans Supabase, **Authentication**, puis **Emails**, **Templates** : coller `supabase/templates/connexion.html` dans **Magic Link** et `supabase/templates/inscription.html` dans **Confirm signup** (ils contiennent le code `{{ .Token }}` et le lien). Pour les modifier : `python3 supabase/templates/generer.py`.
 
 ## E-mail « votre client a signé »
 
