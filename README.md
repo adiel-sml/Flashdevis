@@ -90,6 +90,10 @@ Tester les règles en local, sur une base PostgreSQL 16 vide : `psql -f supabase
 
 Le service d'envoi intégré à Supabase est limité à quelques e-mails par heure. Dans Supabase, **Authentication**, puis **Emails** et **SMTP Settings** : activer le SMTP personnalisé avec `smtp-relay.brevo.com`, port `587`, l'identifiant SMTP de Brevo et une clé SMTP (Brevo, **SMTP et API**). L'adresse d'expéditeur doit être validée dans Brevo (**Expéditeurs, domaines et IP dédiées**). Relever ensuite la limite d'envoi dans **Authentication**, **Rate Limits**.
 
+## Code de connexion dans l'e-mail
+
+L'appli installée sur iPhone ne partage pas la mémoire de Safari : le lien de connexion s'y ouvre, pas dans l'appli. L'écran « Regardez vos e-mails » accepte donc aussi le code à 6 chiffres. Dans Supabase, **Authentication**, puis **Emails**, **Templates** : ajouter `{{ .Token }}` dans les modèles **Magic Link** et **Confirm signup**.
+
 ## E-mail « votre client a signé »
 
 Dans Vercel, ajouter `BREVO_API_KEY` (Brevo, **SMTP et API**, onglet **Clés API**, en **Secret**) et `BREVO_EXPEDITEUR` (l'adresse d'expéditeur validée dans Brevo, en **Config**). Sans elles, la signature fonctionne, simplement sans e-mail.

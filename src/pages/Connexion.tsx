@@ -1,6 +1,6 @@
 // Connexion sans mot de passe : l'artisan reçoit un lien par e-mail.
 import { useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Logo } from '../components/Cadre';
 import { supabase } from '../lib/supabase';
 
@@ -8,7 +8,18 @@ export default function Connexion() {
   const [email, setEmail] = useState('');
   const [etat, setEtat] = useState<'saisie' | 'envoi' | 'envoye'>('saisie');
   const [erreur, setErreur] = useState('');
+  const [code, setCode] = useState('');
+  const [verif, setVerif] = useState(false);
+  const nav = useNavigate();
   if (!supabase) return <Navigate to="/app" replace />;
+
+  // Le code de l'e-mail connecte l'appareil où il est tapé : indispensable pour l'appli installée sur iPhone,
+  // car le lien, lui, s'ouvre dans Safari, dont la mémoire est séparée de l'appli
+  async function verifier(ev: React.FormEvent) {
+    ev.preventDefault(); setVerif(true); setErreur('');
+    const { error } = await supabase!.auth.verifyOtp({ email: email.trim(), token: code.replace(/\D/g, ''), type: 'email' });
+    if (error) { setErreur('Code incorrect ou expiré. Vérifiez-le, ou demandez un nouvel e-mail.'); setVerif(false); } else nav('/app', { replace: true });
+  }
 
   async function envoyer(ev: React.FormEvent) {
     ev.preventDefault(); setEtat('envoi'); setErreur('');
@@ -23,8 +34,14 @@ export default function Connexion() {
         {etat === 'envoye' ? (
           <div className="mt-10">
             <h1 className="titre-page">Regardez vos e-mails</h1>
-            <p className="mt-2 text-encre-600">Un lien de connexion vient de partir vers <b>{email}</b>. Touchez-le pour entrer.</p>
-            <button onClick={() => setEtat('saisie')} className="btn-secondaire mt-6 w-full">Changer d’adresse</button>
+            <p className="mt-2 text-encre-600">Un e-mail vient de partir vers <b>{email}</b>. Tapez le code qu’il contient, ou touchez le lien.</p>
+            <form onSubmit={verifier} className="mt-6 space-y-3">
+              <input autoFocus required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,12}" maxLength={12} placeholder="Code reçu" aria-label="Code reçu par e-mail"
+                className="champ text-center text-2xl font-bold tracking-[.3em]" value={code} onChange={e => setCode(e.target.value)} />
+              <button className="btn-primaire btn-grand w-full" disabled={verif || code.replace(/\D/g, '').length < 6}>{verif ? 'Vérification…' : 'Me connecter'}</button>
+              {erreur && <p role="alert" className="text-sm text-alerte">{erreur}</p>}
+            </form>
+            <button onClick={() => { setEtat('saisie'); setCode(''); setErreur(''); }} className="btn-secondaire mt-3 w-full">Changer d’adresse ou renvoyer</button>
           </div>
         ) : (
           <form onSubmit={envoyer} className="mt-10 space-y-4">
