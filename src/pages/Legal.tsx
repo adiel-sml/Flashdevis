@@ -12,7 +12,7 @@ function Mentions() {
   return <>
     <h1 className="titre-page">Mentions légales</h1>
     <Titre>Éditeur</Titre>
-    <p>{EDITEUR.nom}, {v(EDITEUR.statut)}<br />Adresse : {v(EDITEUR.adresse)}<br />{EDITEUR.siret ? `SIRET : ${EDITEUR.siret}` : `SIREN : ${EDITEUR.siren}`}<br />Contact : {v(EDITEUR.email)}<br />Directeur de la publication : {EDITEUR.nom}</p>
+    <p>{EDITEUR.nom}, {v(EDITEUR.statut)}{EDITEUR.nomCommercial && <>, sous le nom commercial {EDITEUR.nomCommercial}</>}<br />Adresse : {v(EDITEUR.adresse)}<br />{EDITEUR.siret ? `SIRET : ${EDITEUR.siret}` : `SIREN : ${EDITEUR.siren}`}<br />Contact : {v(EDITEUR.email)}<br />Directeur de la publication : {EDITEUR.nom}</p>
     <Titre>Hébergement</Titre>
     <p>Site et fonctions serveur : Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis.<br />Base de données et comptes : Supabase Inc., données hébergées dans la région {EDITEUR.regionDonnees}.</p>
     <Titre>Propriété intellectuelle</Titre>
@@ -47,7 +47,7 @@ function Confidentialite() {
     <h1 className="titre-page">Politique de confidentialité</h1>
     <p className="mt-1 text-sm text-gris">En vigueur au {MAJ}</p>
     <Titre>Responsable du traitement</Titre>
-    <p>{EDITEUR.nom}, contact : {v(EDITEUR.email)}.</p>
+    <p>{EDITEUR.nom}{EDITEUR.nomCommercial && ` (${EDITEUR.nomCommercial})`}, contact : {v(EDITEUR.email)}.</p>
     <Titre>Données traitées et pourquoi</Titre>
     <ul className="list-disc space-y-1 pl-5">
       <li><b>Compte</b> : adresse e-mail, pour la connexion. Base : exécution du contrat.</li>
