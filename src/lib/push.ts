@@ -1,5 +1,5 @@
 // Notifications push sur ce téléphone ou ce navigateur. Sur iPhone, elles ne marchent que dans l'appli installée sur l'écran d'accueil (iOS 16.4 et plus).
-import { supabase } from './supabase';
+import { jetonAcces, supabase } from './supabase';
 
 const CLE = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined;
 export const pushPossible = () => !!(CLE && supabase && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window);
@@ -27,4 +27,11 @@ export async function couperPush() {
   if (!sub) return;
   await supabase!.from('push_abonnements').delete().eq('endpoint', sub.endpoint);
   await sub.unsubscribe();
+}
+
+/** Notification de test envoyée par le serveur : renvoie un message d'erreur si rien n'est parti, sinon null */
+export async function testerPush() {
+  const r = await fetch('/api/tester-notification', { method: 'POST', headers: { Authorization: `Bearer ${await jetonAcces()}` } }).catch(() => null);
+  const j = await r?.json().catch(() => null) as { envoye?: number; erreur?: string } | null;
+  return j?.envoye ? null : (j?.erreur ?? 'Le serveur ne répond pas. Vérifiez votre connexion.');
 }

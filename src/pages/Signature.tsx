@@ -27,7 +27,8 @@ export default function Signature() {
 
   useEffect(() => {
     if (!supabase) return;
-    noterOuverture(jeton);
+    // Ouverture comptée par la base, puis notification « devis ouvert » à l'artisan (une seule fois par devis, décidé côté serveur)
+    noterOuverture(jeton).then(() => fetch('/api/notifier-ouverture', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jeton }) })).catch(() => undefined);
     supabase.rpc('devis_public', { p_jeton: jeton }).then(({ data, error }) => {
       if (error || !data) return setVue(null);
       setVue({ numero: data.numero, titre: data.titre, lignes: data.lignes, entreprise: data.entreprise?.nom ?? '', regime: data.entreprise?.regime_tva ?? 'normal', signature: data.signature ?? undefined });
