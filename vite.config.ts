@@ -30,6 +30,8 @@ export default defineConfig({
         start_url: '/app',
         scope: '/',
         display: 'standalone',
+        // Android et ordinateur (Chrome, Edge) : un lien vers flashdevis.opsvera.fr s'ouvre dans l'appli installée plutôt que dans le navigateur
+        ...({ handle_links: 'preferred', launch_handler: { client_mode: ['focus-existing', 'auto'] } } as Record<string, unknown>),
         orientation: 'portrait',
         background_color: '#f5f3ee',
         theme_color: '#f5f3ee',
