@@ -53,6 +53,14 @@ export default function Cadre() {
     if (session === 'ok') charger().catch(() => setErreur('Impossible de charger vos données. Vérifiez votre connexion et rechargez la page.'));
     if (session === 'absente') vider();
   }, [session]);
+  // Ce que fait le client (ouverture du lien, signature) arrive côté serveur : on recharge au retour sur l'appli et toutes les 30 s
+  useEffect(() => {
+    if (!supabase || session !== 'ok') return;
+    const maj = () => { if (document.visibilityState === 'visible') charger().catch(() => undefined); };
+    document.addEventListener('visibilitychange', maj);
+    const t = setInterval(maj, 30000);
+    return () => { document.removeEventListener('visibilitychange', maj); clearInterval(t); };
+  }, [session]);
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
 
   if (session === 'absente') return <Navigate to="/connexion" replace />;

@@ -12,7 +12,7 @@ export const lienMail = (a: string, sujet: string, texte: string) =>
   `mailto:${encodeURIComponent(a.trim()).replace(/%40/g, '@')}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(texte.replace(/\r?\n/g, '\r\n'))}`;
 
 // E-mail du client : celui du devis, sinon celui de sa fiche dans le carnet (même nom)
-const emailClient = (d: Devis) => d.client.email?.trim() || (getEtat().clients ?? []).find(c => c.nom.trim().toLowerCase() === d.client.nom.trim().toLowerCase() && c.email?.trim())?.email.trim() || '';
+export const emailClient = (d: Devis) => d.client.email?.trim() || (getEtat().clients ?? []).find(c => c.nom.trim().toLowerCase() === d.client.nom.trim().toLowerCase() && c.email?.trim())?.email.trim() || '';
 
 async function partager(d: Devis, sujet: string, texte: string) {
   const a = emailClient(d);

@@ -4,10 +4,10 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Feuille } from '../components/Elements';
 import { IcCoche, IcCorbeille, IcCrayon, IcEuro, IcHorloge, IcLien, IcPdf, IcRetour, IcSuite } from '../components/Icones';
 import { euros, partAcompte, totalLigne, totaux } from '../lib/calcul';
-import { envoyerDevis, lienSignature, relancerAcompte, relancerDevis, relancerFacture } from '../lib/messages';
+import { emailClient, envoyerDevis, lienSignature, relancerAcompte, relancerDevis, relancerFacture } from '../lib/messages';
 import { pdfDocument } from '../lib/pdf';
 import { enregistrerDevis, facturerAcompte, facturerDevis, supprimerDevis, useEtat } from '../lib/store';
-import { dateEnvoi, etape, jours, RELANCE_DEVIS_J, RELANCE_FACTURE_J } from '../lib/suivi';
+import { cleClient, dateEnvoi, etape, jours, RELANCE_DEVIS_J, RELANCE_FACTURE_J } from '../lib/suivi';
 import type { Devis } from '../lib/types';
 
 const ETAPES = ['Rédigé', 'Envoyé', 'Signé', 'Facturé', 'Payé'] as const;
@@ -62,6 +62,9 @@ export default function DetailDevis() {
   const [menu, setMenu] = useState(false);
   const [occupe, setOccupe] = useState(false);
   const [info, setInfo] = useState('');
+  // Message au client sans e-mail connu : on demande l'adresse avant d'envoyer (sinon, partage par SMS, WhatsApp…)
+  const [demande, setDemande] = useState<((dd: Devis) => Promise<unknown>) | null>(null);
+  const [mail, setMail] = useState('');
   const d = devis.find(x => x.id === id);
   if (!d) return <div className="mt-10 text-center text-gris">Ce devis n’existe pas. <Link to="/app/devis" className="underline">Retour</Link></div>;
   const t = totaux(d.lignes, entreprise.regimeTva);
@@ -73,7 +76,8 @@ export default function DetailDevis() {
   };
   const maj = (patch: Partial<Devis>) => enregistrerDevis({ ...d, ...patch });
   const pdf = (mode: 'devis' | 'facture' | 'acompte') => faire(async () => pdfDocument(d, entreprise, mode).save(`${mode === 'facture' ? d.facture!.numero : mode === 'acompte' ? d.acompte!.numero : d.numero}.pdf`));
-  const envoyer = faire(async () => { if (await envoyerDevis(d, entreprise)) if (d.statut === 'brouillon' || d.statut === 'refuse') await maj({ statut: 'envoye' }); });
+  const viaEmail = (f: (dd: Devis) => Promise<unknown>) => () => { if (emailClient(d)) return faire(() => f(d))(); setMail(''); setMenu(false); setDemande(() => f); };
+  const envoyer = viaEmail(async dd => { if (await envoyerDevis(dd, entreprise)) if (dd.statut === 'brouillon' || dd.statut === 'refuse') await enregistrerDevis({ ...dd, statut: 'envoye' }); });
   const copier = faire(async () => { await navigator.clipboard.writeText(lienSignature(d)); setInfo('Lien de signature copié.'); });
 
   // La prochaine étape, en grand
@@ -84,23 +88,20 @@ export default function DetailDevis() {
   const facturerSolde: [string, () => void] = [d.acompte ? `Facturer le solde (${euros(t.ttc - partDevis.ttc)})` : 'Transformer en facture', faire(() => facturerDevis(d))];
   const principal: [string, () => void] =
     e === 'brouillon' ? [`Envoyer à ${prenom(d)}`, envoyer]
-    : e === 'envoye' ? [`Relancer ${prenom(d)}`, faire(() => relancerDevis(d, entreprise))]
+    : e === 'envoye' ? [`Relancer ${prenom(d)}`, viaEmail(dd => relancerDevis(dd, entreprise))]
     : e === 'signe' && !d.acompte && pct > 0 ? [`Facturer l’acompte (${euros(partDevis.ttc)})`, faire(() => facturerAcompte(d, pct))]
-    : e === 'signe' && acompteEnRetard ? [`Relancer pour l’acompte`, faire(() => relancerAcompte(d, entreprise))]
+    : e === 'signe' && acompteEnRetard ? [`Relancer pour l’acompte`, viaEmail(dd => relancerAcompte(dd, entreprise))]
     : e === 'signe' && acompteDu ? ['Marquer l’acompte payé', payerAcompte]
     : e === 'signe' ? facturerSolde
-    : impayeLongtemps ? [`Relancer ${prenom(d)}`, faire(() => relancerFacture(d, entreprise))]
+    : impayeLongtemps ? [`Relancer ${prenom(d)}`, viaEmail(dd => relancerFacture(dd, entreprise))]
     : e === 'facture' ? ['Marquer comme payée', faire(() => maj({ facture: { ...d.facture!, payee: true } }))]
-    : e === 'payee' ? ['PDF de la facture', pdf('facture')]
+    : e === 'payee' ? [`Nouveau devis pour ${prenom(d)}`, () => nav(`/app/nouveau?client=${encodeURIComponent(cleClient(d.client.nom))}`)]
     : ['Modifier le devis', () => nav(`/app/devis/${d.id}/modifier`)];
 
   const secondaires: [typeof IcPdf, string, () => void, boolean?][] = [
-    [IcPdf, 'PDF du devis', pdf('devis')],
-    ...(d.acompte ? [[IcPdf, 'PDF de la facture d’acompte', pdf('acompte')] as [typeof IcPdf, string, () => void]] : []),
     ...(acompteDu && (acompteEnRetard || e !== 'signe') ? [[IcEuro, 'Marquer l’acompte payé', payerAcompte] as [typeof IcPdf, string, () => void]] : []),
     ...(e === 'signe' && d.acompte && !d.acompte.payee ? [[IcPdf, facturerSolde[0], facturerSolde[1]] as [typeof IcPdf, string, () => void]] : []),
     ...(e === 'signe' && !d.acompte && pct > 0 ? [[IcPdf, 'Facturer directement le total', faire(() => facturerDevis(d))] as [typeof IcPdf, string, () => void]] : []),
-    ...(d.facture && e !== 'payee' ? [[IcPdf, 'PDF de la facture', pdf('facture')] as [typeof IcPdf, string, () => void]] : []),
     ...(!d.facture && e !== 'brouillon' ? [[IcLien, 'Copier le lien de signature', copier] as [typeof IcPdf, string, () => void]] : []),
     ...(e === 'envoye' ? [[IcCoche, 'Marquer comme signé', faire(() => maj({ statut: 'signe' }))] as [typeof IcPdf, string, () => void], [IcCorbeille, 'Marquer comme refusé', faire(() => maj({ statut: 'refuse' }))] as [typeof IcPdf, string, () => void]] : []),
     ...(e === 'envoye' || e === 'refuse' ? [[IcLien, 'Renvoyer le devis', envoyer] as [typeof IcPdf, string, () => void]] : []),
@@ -134,16 +135,33 @@ export default function DetailDevis() {
           : pct > 0 && !d.facture && <div className="-mt-2 flex justify-between pb-3 text-[13px] text-gris"><span>Acompte {pct} %</span><span>{euros(partDevis.ttc)}</span></div>}
         {d.acompte && <div className="flex justify-between pb-3 text-[13px] font-semibold"><span>{d.facture ? 'Reste à payer' : 'Solde à facturer'}</span><span>{euros(t.ttc - partDevis.ttc)}</span></div>}
       </section>
+      <section className="mt-3.5">
+        <p className="lab mb-2">Documents</p>
+        <div className="flex gap-2">
+          {(['devis', ...(d.acompte ? ['acompte'] : []), ...(d.facture ? ['facture'] : [])] as ('devis' | 'acompte' | 'facture')[]).map(mode => (
+            <button key={mode} onClick={pdf(mode)} disabled={occupe} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl border border-trait bg-white text-sm font-bold"><IcPdf className="h-5 w-5" />PDF {mode === 'devis' ? 'du devis' : mode === 'acompte' ? 'de l’acompte' : 'de la facture'}</button>
+          ))}
+        </div>
+      </section>
       {d.remarques && <p className="mt-3 whitespace-pre-line rounded-[14px] bg-white px-3.5 py-3 text-[13px] text-encre-600">{d.remarques}</p>}
       {info && <p role="status" className="mt-3 text-center text-sm text-encre-600">{info}</p>}
 
       <div className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-papier from-75% to-transparent px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5">
         <div className="mx-auto flex max-w-lg gap-2">
           <button onClick={principal[1]} disabled={occupe} className="btn-primaire btn-grand flex-1">{occupe ? 'Un instant…' : principal[0]}</button>
-          <button onClick={pdf(d.facture ? 'facture' : 'devis')} aria-label={d.facture ? 'Télécharger la facture en PDF' : 'Télécharger le devis en PDF'} className="flex min-h-14 w-16 flex-col items-center justify-center rounded-2xl border border-trait bg-white text-[11px] font-bold"><IcPdf className="h-5 w-5" />PDF</button>
           <button onClick={() => setMenu(true)} aria-label="Autres actions" className="grid min-h-14 w-14 place-items-center rounded-2xl border border-trait bg-white"><IcSuite className="h-[22px] w-[22px]" /></button>
         </div>
       </div>
+      <Feuille ouverte={!!demande} fermer={() => setDemande(null)}>
+        <p className="mb-1 text-lg font-extrabold">E-mail de {d.client.nom || 'votre client'}</p>
+        <p className="mb-3 text-sm text-gris">Pour lui envoyer un e-mail tout prêt. L’adresse est gardée sur ce devis.</p>
+        <form onSubmit={ev => { ev.preventDefault(); const f = demande!, a = mail.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(a)) return; setDemande(null);
+          faire(async () => f(await enregistrerDevis({ ...d, client: { ...d.client, email: a } })))(); }}>
+          <input autoFocus type="email" inputMode="email" autoComplete="email" className="champ" placeholder="client@exemple.fr" value={mail} onChange={ev => setMail(ev.target.value)} />
+          <button className="btn-primaire btn-grand mt-3 w-full" disabled={!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail.trim())}>Enregistrer et préparer l’e-mail</button>
+        </form>
+        <button onClick={() => { const f = demande!; setDemande(null); faire(() => f(d))(); }} className="btn-secondaire mt-2 w-full">Envoyer autrement (SMS, WhatsApp…)</button>
+      </Feuille>
       <Feuille ouverte={menu} fermer={() => setMenu(false)}>
         <ul>{secondaires.map(([Ic, lib, f, danger]) => (
           <li key={lib}><button onClick={f} className={`flex w-full items-center gap-3 border-b border-[#f0ece4] px-1 py-3.5 text-left text-[15px] font-semibold last:border-0 ${danger ? 'text-alerte' : ''}`}><Ic className="h-5 w-5" />{lib}</button></li>
