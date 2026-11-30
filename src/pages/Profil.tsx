@@ -80,6 +80,7 @@ export default function Profil() {
         <Link to="/conditions" className="flex items-center border-t border-[#f0ece4] px-3.5 py-3.5 text-[14.5px] font-semibold">Conditions et confidentialité<IcChevron className="ml-auto h-4 w-4 text-[#c0b9ab]" /></Link>
         {supabase && <button onClick={() => supabase!.auth.signOut()} className="w-full border-t border-[#f0ece4] px-3.5 py-3.5 text-left text-[14.5px] font-semibold text-alerte">Se déconnecter</button>}
       </div>
+      <p className="mt-4 text-center text-xs text-gris">FlashDevis version {__VERSION__} · {new Date(__DATE_VERSION__).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
     </div>
   );
 }

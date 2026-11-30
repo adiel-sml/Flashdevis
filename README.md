@@ -101,3 +101,7 @@ Dans Vercel, ajouter `BREVO_API_KEY` (Brevo, **SMTP et API**, onglet **Clés API
 ## Mentions légales
 
 Les informations de l'éditeur (statut, adresse, SIRET, e-mail de contact) se règlent dans `src/lib/editeur.ts`.
+
+## Version
+
+Le numéro affiché en bas de Profil vient de `version` dans `package.json`, avec la date de construction. À chaque mise en ligne : correction → 1.1.0 devient 1.1.1 ; nouvelle fonction → 1.2.0 ; grosse refonte → 2.0.0.

@@ -3,7 +3,13 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // Appli installable sur l'écran d'accueil (téléphone, tablette, ordinateur) ; une nouvelle version s'installe toute seule
+import { readFileSync } from 'node:fs'
+
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
+
+// Version affichée dans Profil : celle de package.json (à augmenter à chaque mise en ligne) et la date de construction
 export default defineConfig({
+  define: { __VERSION__: JSON.stringify(version), __DATE_VERSION__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
   plugins: [
     react(),
     VitePWA({
