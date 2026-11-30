@@ -1,5 +1,5 @@
 // Suivi commercial : statut parlant de chaque devis, actions à faire, chiffres du tableau de bord, clients.
-import { partAcompte, totaux } from './calcul';
+import { partAcompte, totaux } from './calcul.js';
 import type { Client, Devis, RegimeTva } from './types';
 
 export const JOUR = 86_400_000;
