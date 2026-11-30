@@ -17,6 +17,9 @@ import Legal from './pages/Legal';
 import Bienvenue from './pages/Bienvenue';
 import Secours from './components/Secours';
 
+// Safari (iPhone) ignore user-scalable=no pour le pincement : on bloque le geste de zoom lui-même
+document.addEventListener('gesturestart', e => e.preventDefault());
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Secours>

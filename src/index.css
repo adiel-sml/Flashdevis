@@ -2,6 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Appli : pas de zoom au double appui ni de zoom accidentel ; le défilement reste normal */
+html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+
 @layer components {
   /* Boutons : trois hauteurs seulement (44, 48, 56 px), mêmes coins, même graisse */
   .btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 text-[15px] font-bold transition active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50; }
