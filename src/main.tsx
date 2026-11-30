@@ -15,9 +15,11 @@ import Signature from './pages/Signature';
 import Connexion from './pages/Connexion';
 import Legal from './pages/Legal';
 import Bienvenue from './pages/Bienvenue';
+import Secours from './components/Secours';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <Secours>
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Accueil />} />
@@ -36,8 +38,11 @@ createRoot(document.getElementById('root')!).render(
           <Route path="profil" element={<Profil />} />
           <Route path="profil/:section" element={<RubriqueProfil />} />
           <Route path="parametres" element={<Navigate to="/app/profil" replace />} />
+          <Route path="*" element={<Navigate to="/app" replace />} />
         </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
+    </Secours>
   </StrictMode>,
 );
