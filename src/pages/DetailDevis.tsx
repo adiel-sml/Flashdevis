@@ -55,6 +55,14 @@ function Encart({ d }: { d: Devis }) {
   return <div className={`mt-4 flex gap-2.5 rounded-[14px] px-3.5 py-3 text-[13px] ${ton}`}><IcHorloge className="mt-0.5 h-5 w-5 shrink-0 text-encre-600" /><div><b className="block text-sm">{titre}</b>{texte}</div></div>;
 }
 
+// La vraie raison d'un échec, au lieu d'un « vérifiez votre connexion » qui cache tout
+function messageErreur(x: unknown) {
+  const m = x instanceof Error ? x.message : String(x ?? '');
+  if (/function .*does not exist|Could not find the function|PGRST202/i.test(m)) return 'La base de données n’est pas à jour : lancez les scripts de supabase/migrations dans Supabase (SQL Editor), dans l’ordre.';
+  if (/Failed to fetch|NetworkError|Load failed|network/i.test(m)) return 'Pas de connexion. Vérifiez le réseau et réessayez.';
+  return m ? `L’opération a échoué : ${m}` : 'L’opération a échoué. Réessayez dans un instant.';
+}
+
 export default function DetailDevis() {
   const { id } = useParams();
   const { devis, entreprise } = useEtat();
@@ -72,7 +80,7 @@ export default function DetailDevis() {
 
   const faire = (f: () => Promise<unknown>) => async () => {
     setMenu(false); setOccupe(true); setInfo('');
-    try { await f(); } catch { setInfo('L’opération n’a pas pu être enregistrée. Vérifiez votre connexion.'); } finally { setOccupe(false); }
+    try { await f(); } catch (x) { setInfo(messageErreur(x)); } finally { setOccupe(false); }
   };
   const maj = (patch: Partial<Devis>) => enregistrerDevis({ ...d, ...patch });
   const pdf = (mode: 'devis' | 'facture' | 'acompte') => faire(async () => pdfDocument(d, entreprise, mode).save(`${mode === 'facture' ? d.facture!.numero : mode === 'acompte' ? d.acompte!.numero : d.numero}.pdf`));
