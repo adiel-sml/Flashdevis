@@ -1,7 +1,7 @@
 # Génère les deux modèles d'e-mails Supabase (connexion et inscription) à partir d'une seule mise en page.
 import pathlib
 ICI = pathlib.Path(__file__).parent
-SITE = 'https://flashdevis-one.vercel.app'
+SITE = 'https://flashdevis.opsvera.fr'
 
 def page(titre_cache, titre, intro, bouton, pied):
     return f'''<!doctype html>
