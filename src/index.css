@@ -2,8 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Appli : pas de zoom au double appui ni de zoom accidentel ; le défilement reste normal */
-html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+/* Téléphone : le zoom se fait seulement au double appui (pincement bloqué dans main.tsx).
+   Champs en 16 px : en dessous, l'iPhone zoome tout seul dès qu'on touche un champ */
+html { -webkit-text-size-adjust: 100%; }
+@media (pointer: coarse) { input, select, textarea { font-size: 16px !important; } }
 
 @layer components {
   /* Boutons : trois hauteurs seulement (44, 48, 56 px), mêmes coins, même graisse */

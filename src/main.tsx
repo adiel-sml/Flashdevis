@@ -17,8 +17,9 @@ import Legal from './pages/Legal';
 import Bienvenue from './pages/Bienvenue';
 import Secours from './components/Secours';
 
-// Safari (iPhone) ignore user-scalable=no pour le pincement : on bloque le geste de zoom lui-même
+// Pas de zoom au pincement (trop facile à déclencher par erreur) ; le double appui, lui, zoome et dézoome
 document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
