@@ -39,13 +39,23 @@ export default function Signature() {
   useEffect(() => {
     const c = toile.current; if (!c) return;
     const g = c.getContext('2d')!; g.lineWidth = 2.5; g.lineCap = 'round'; g.strokeStyle = '#111827';
-    let dessin = false;
+    // Trait dessiné morceau par morceau depuis le dernier point : un geste annulé par iOS (pris pour un défilement)
+    // ne laisse plus de trait droit entre l'ancien point et le nouveau toucher
+    let dernier: number[] | null = null;
     const pos = (ev: PointerEvent) => { const r = c.getBoundingClientRect(); return [(ev.clientX - r.left) * (c.width / r.width), (ev.clientY - r.top) * (c.height / r.height)]; };
-    const bas = (ev: PointerEvent) => { dessin = true; c.setPointerCapture(ev.pointerId); const [x, y] = pos(ev); g.beginPath(); g.moveTo(x, y); };
-    const bouge = (ev: PointerEvent) => { if (!dessin) return; const [x, y] = pos(ev); g.lineTo(x, y); g.stroke(); setTrace(true); };
-    const haut = () => { dessin = false; };
-    c.addEventListener('pointerdown', bas); c.addEventListener('pointermove', bouge); c.addEventListener('pointerup', haut);
-    return () => { c.removeEventListener('pointerdown', bas); c.removeEventListener('pointermove', bouge); c.removeEventListener('pointerup', haut); };
+    const point = ([x, y]: number[]) => { g.beginPath(); g.arc(x, y, g.lineWidth / 2, 0, Math.PI * 2); g.fillStyle = g.strokeStyle; g.fill(); };
+    const bas = (ev: PointerEvent) => { ev.preventDefault(); c.setPointerCapture(ev.pointerId); dernier = pos(ev); point(dernier); };
+    const bouge = (ev: PointerEvent) => {
+      if (!dernier) return;
+      for (const e of ev.getCoalescedEvents?.() ?? [ev]) {
+        const p = pos(e); g.beginPath(); g.moveTo(dernier[0], dernier[1]); g.lineTo(p[0], p[1]); g.stroke(); dernier = p;
+      }
+      setTrace(true);   // une vraie signature : un trait, pas un simple toucher
+    };
+    const fin = () => { dernier = null; };
+    const evs: [string, (ev: PointerEvent) => void][] = [['pointerdown', bas], ['pointermove', bouge], ['pointerup', fin], ['pointercancel', fin], ['lostpointercapture', fin]];
+    evs.forEach(([n, f]) => c.addEventListener(n, f as EventListener));
+    return () => evs.forEach(([n, f]) => c.removeEventListener(n, f as EventListener));
   }, [pret]);
 
   if (vue === 'chargement') return <div className="grid min-h-screen place-items-center bg-papier"><span className="h-8 w-8 animate-spin rounded-full border-[3px] border-trait border-t-encre-900" aria-label="Chargement" /></div>;
