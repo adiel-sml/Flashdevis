@@ -15,6 +15,7 @@ import { supabase } from '../lib/supabase';
 import { activerPush, couperPush, iosHorsAppli, pushActif, pushPossible, testerPush } from '../lib/push';
 import type { Entreprise, Tarif } from '../lib/types';
 import { messageUtilisateur } from '../lib/erreurs';
+import { toast } from '../lib/toast';
 
 const Item = ({ to, Ic, lib, valeur }: { to: string; Ic: typeof IcListe; lib: string; valeur?: string }) => (
   <Link to={to} className="flex items-center gap-3 border-b border-[#f0ece4] px-3.5 py-3.5 text-[14.5px] font-semibold last:border-0">
@@ -38,7 +39,7 @@ export default function Profil() {
   const stripe = (action: 'essai' | 'gerer') => async () => {
     if (!supabase) { location.href = '/#tarifs'; return; }
     setOccupe(true); setErreur('');
-    try { await allerVersStripe(action); } catch (x) { setErreur(messageUtilisateur(x, 'Paiement indisponible.')); setOccupe(false); }
+    try { await allerVersStripe(action); } catch (x) { toast(messageUtilisateur(x, 'Paiement indisponible.')); setOccupe(false); }
   };
   const finLe = abonnement.fin ? new Date(abonnement.fin).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '';
   const detailPro = abonnement.statut === 'trialing' ? `Essai gratuit jusqu’au ${finLe}` : abonnement.statut === 'past_due' ? 'Paiement en attente : mettez à jour votre carte' : finLe ? `Renouvelé le ${finLe}` : 'Devis et factures illimités';
@@ -93,7 +94,7 @@ function NotifsPush() {
   if (!pushPossible() && !iosHorsAppli()) return null;
   async function basculer() {
     setEnvoi(true); setErreur('');
-    try { if (actif) await couperPush(); else await activerPush(); setActif(!actif); } catch (x) { setErreur(messageUtilisateur(x, 'Activation impossible.')); } finally { setEnvoi(false); }
+    try { if (actif) await couperPush(); else await activerPush(); setActif(!actif); } catch (x) { toast(messageUtilisateur(x, 'Activation impossible.')); } finally { setEnvoi(false); }
   }
   return (
     <div className="mt-3.5 rounded-[18px] border border-trait bg-white px-3.5 py-3">
@@ -103,7 +104,7 @@ function NotifsPush() {
           className={`relative h-7 w-12 shrink-0 rounded-full transition ${actif ? 'bg-[#f5a800]' : 'bg-[#d9d4ca]'}`}><span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${actif ? 'left-[22px]' : 'left-0.5'}`} /></button>}
       </div>
       {iosHorsAppli() && <p className="mt-2 text-[13px] text-gris">Sur iPhone, installez d’abord FlashDevis sur l’écran d’accueil (Partager, puis « Sur l’écran d’accueil »), puis activez les notifications depuis l’appli.</p>}
-      {actif && <button type="button" disabled={envoi} onClick={async () => { setEnvoi(true); setErreur(''); setInfo(''); const e = await testerPush(); if (e) setErreur(e); else setInfo('Notification envoyée : elle doit arriver dans quelques secondes.'); setEnvoi(false); }}
+      {actif && <button type="button" disabled={envoi} onClick={async () => { setEnvoi(true); setErreur(''); setInfo(''); const e = await testerPush(); if (e) toast(e); else toast('Notification envoyée : elle doit arriver dans quelques secondes.', 'ok'); setEnvoi(false); }}
         className="mt-2 text-[13px] font-semibold underline">Envoyer une notification de test</button>}
       {info && <p className="mt-2 text-[13px] text-gris">{info}</p>}
       {erreur && <p role="alert" className="mt-2 text-[13px] text-alerte">{erreur}</p>}
@@ -136,7 +137,7 @@ function FormEntreprise({ section }: { section: 'entreprise' | 'tva' | 'paiement
   const txt = (k: keyof Entreprise, props: Record<string, unknown> = {}) => <input className="champ" value={String(e[k])} onChange={ev => setE({ ...e, [k]: ev.target.value })} {...props} />;
   async function enregistrer() {
     setEnvoi(true); setErreur('');
-    try { await enregistrerEntreprise(e); nav('/app/profil'); } catch { setErreur('Enregistrement impossible. Vérifiez votre connexion et réessayez.'); } finally { setEnvoi(false); }
+    try { await enregistrerEntreprise(e); nav('/app/profil'); } catch { toast('Enregistrement impossible. Vérifiez votre connexion et réessayez.'); } finally { setEnvoi(false); }
   }
   const titres = { entreprise: 'Entreprise', tva: 'TVA et assurance', paiement: 'Paiement et acompte' };
   return (
@@ -177,7 +178,7 @@ function FormTarifs() {
   const maj = (i: number, patch: Partial<Tarif>) => setTarifs(ts => ts.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   async function enregistrer() {
     setErreur('');
-    try { await enregistrerTarifs(tarifs.filter(t => t.designation.trim())); nav('/app/profil'); } catch { setErreur('Enregistrement impossible : deux tarifs ne peuvent pas avoir le même nom.'); }
+    try { await enregistrerTarifs(tarifs.filter(t => t.designation.trim())); nav('/app/profil'); } catch { toast('Enregistrement impossible : deux tarifs ne peuvent pas avoir le même nom.'); }
   }
   return (
     <Rubrique titre="Mes tarifs" pied={<><button onClick={enregistrer} className="btn-primaire btn-grand w-full">Enregistrer</button>{erreur && <p role="alert" className="mt-2 text-sm text-alerte">{erreur}</p>}</>}>
@@ -200,7 +201,7 @@ function FormTarifs() {
 
 function ChoixLogo({ logo, changer }: { logo?: string | null; changer: (l: string | null) => void }) {
   const [erreur, setErreur] = useState('');
-  const choisir = async (f?: File) => { if (!f) return; setErreur(''); try { changer(await reduireLogo(f)); } catch (x) { setErreur(messageUtilisateur(x, 'Image illisible.')); } };
+  const choisir = async (f?: File) => { if (!f) return; setErreur(''); try { changer(await reduireLogo(f)); } catch (x) { toast(messageUtilisateur(x, 'Image illisible.')); } };
   return (
     <div>
       <span className="etiquette">Logo (sur vos devis et factures)</span>
@@ -255,7 +256,7 @@ function MesDonnees() {
   };
   async function supprimer() {
     setEnvoi(true); setErreur('');
-    try { await supprimerCompte(); location.href = '/'; } catch (x) { setErreur(messageUtilisateur(x, 'Suppression impossible.')); setEnvoi(false); }
+    try { await supprimerCompte(); location.href = '/'; } catch (x) { toast(messageUtilisateur(x, 'Suppression impossible.')); setEnvoi(false); }
   }
   return (
     <Rubrique titre="Mes données" pied={null}>

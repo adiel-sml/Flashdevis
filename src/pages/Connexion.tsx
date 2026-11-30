@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Logo } from '../components/Cadre';
 import { supabase } from '../lib/supabase';
+import { toast } from '../lib/toast';
 
 export default function Connexion() {
   const [email, setEmail] = useState('');
@@ -18,7 +19,7 @@ export default function Connexion() {
   async function verifier(ev?: React.FormEvent, valeur = code) {
     ev?.preventDefault(); setVerif(true); setErreur('');
     const { error } = await supabase!.auth.verifyOtp({ email: email.trim(), token: valeur.replace(/\D/g, ''), type: 'email' });
-    if (error) { setErreur('Code incorrect ou expiré. Vérifiez-le, ou demandez un nouvel e-mail.'); setVerif(false); } else nav('/app', { replace: true });
+    if (error) { toast('Code incorrect ou expiré. Vérifiez-le, ou demandez un nouvel e-mail.'); setVerif(false); } else nav('/app', { replace: true });
   }
   // Code arrivé d'un coup (proposé par le clavier depuis Mail, ou collé) : on valide sans attendre
   function saisir(v: string) {
@@ -30,7 +31,7 @@ export default function Connexion() {
   async function envoyer(ev: React.FormEvent) {
     ev.preventDefault(); setEtat('envoi'); setErreur('');
     const { error } = await supabase!.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: `${location.origin}/app` } });
-    if (error) { setErreur('Envoi impossible. Vérifiez l’adresse ou réessayez dans une minute.'); setEtat('saisie'); } else setEtat('envoye');
+    if (error) { toast('Envoi impossible. Vérifiez l’adresse ou réessayez dans une minute.'); setEtat('saisie'); } else setEtat('envoye');
   }
 
   return (

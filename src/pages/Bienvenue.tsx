@@ -6,6 +6,7 @@ import { ChampAdresse, RechercheEntreprise } from '../components/Saisie';
 import { enregistrerEntreprise, useEtat } from '../lib/store';
 import { supabase } from '../lib/supabase';
 import type { Entreprise } from '../lib/types';
+import { toast } from '../lib/toast';
 
 export const METIERS = ['Plombier chauffagiste', 'Électricien', 'Peintre', 'Plaquiste', 'Carreleur', 'Menuisier', 'Maçon', 'Couvreur', 'Paysagiste', 'Multiservice'];
 export const CLE_PLUS_TARD = 'flashdevis:bienvenue-plus-tard';
@@ -27,7 +28,7 @@ export default function Bienvenue() {
   async function terminer() {
     setEnvoi(true); setErreur('');
     try { await enregistrerEntreprise({ ...e, siret: e.siret.replace(/\s/g, '') }); nav('/app', { replace: true }); }
-    catch { setErreur('Enregistrement impossible. Vérifiez votre connexion.'); setEnvoi(false); }
+    catch { toast('Enregistrement impossible. Vérifiez votre connexion.'); setEnvoi(false); }
   }
 
   return (

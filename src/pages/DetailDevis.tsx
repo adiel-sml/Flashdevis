@@ -10,6 +10,7 @@ import { enregistrerDevis, facturerAcompte, facturerDevis, supprimerDevis, useEt
 import { cleClient, dateEnvoi, etape, jours, RELANCE_DEVIS_J, RELANCE_FACTURE_J } from '../lib/suivi';
 import type { Devis } from '../lib/types';
 import { messageUtilisateur } from '../lib/erreurs';
+import { toast } from '../lib/toast';
 
 const ETAPES = ['Rédigé', 'Envoyé', 'Signé', 'Facturé', 'Payé'] as const;
 const RANG = { brouillon: 0, envoye: 1, refuse: 1, signe: 2, facture: 3, payee: 4 } as const;
@@ -73,13 +74,13 @@ export default function DetailDevis() {
 
   const faire = (f: () => Promise<unknown>) => async () => {
     setMenu(false); setOccupe(true); setInfo('');
-    try { await f(); } catch (x) { setInfo(messageUtilisateur(x, 'L’opération n’a pas pu être enregistrée. Réessayez dans un instant.')); } finally { setOccupe(false); }
+    try { await f(); } catch (x) { toast(messageUtilisateur(x, 'L’opération n’a pas pu être enregistrée. Réessayez dans un instant.')); } finally { setOccupe(false); }
   };
   const maj = (patch: Partial<Devis>) => enregistrerDevis({ ...d, ...patch });
   const pdf = (mode: 'devis' | 'facture' | 'acompte') => faire(async () => pdfDocument(d, entreprise, mode).save(`${mode === 'facture' ? d.facture!.numero : mode === 'acompte' ? d.acompte!.numero : d.numero}.pdf`));
   const viaEmail = (f: (dd: Devis) => Promise<unknown>) => () => { if (emailClient(d)) return faire(() => f(d))(); setMail(''); setMenu(false); setDemande(() => f); };
   const envoyer = viaEmail(async dd => { if (await envoyerDevis(dd, entreprise)) if (dd.statut === 'brouillon' || dd.statut === 'refuse') await enregistrerDevis({ ...dd, statut: 'envoye' }); });
-  const copier = faire(async () => { await navigator.clipboard.writeText(lienSignature(d)); setInfo('Lien de signature copié.'); });
+  const copier = faire(async () => { await navigator.clipboard.writeText(lienSignature(d)); toast('Lien de signature copié.', 'ok'); });
 
   // La prochaine étape, en grand
   const impayeLongtemps = e === 'facture' && jours(d.facture!.date) >= RELANCE_FACTURE_J;
@@ -138,9 +139,13 @@ export default function DetailDevis() {
       </section>
       <section className="mt-3.5">
         <p className="lab mb-2">Documents</p>
-        <div className="flex gap-2">
+        <div className="overflow-hidden rounded-[18px] border border-trait bg-white">
           {(['devis', ...(d.acompte ? ['acompte'] : []), ...(d.facture ? ['facture'] : [])] as ('devis' | 'acompte' | 'facture')[]).map(mode => (
-            <button key={mode} onClick={pdf(mode)} disabled={occupe} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl border border-trait bg-white text-sm font-bold"><IcPdf className="h-5 w-5" />PDF {mode === 'devis' ? 'du devis' : mode === 'acompte' ? 'de l’acompte' : 'de la facture'}</button>
+            <button key={mode} onClick={pdf(mode)} disabled={occupe} className="flex w-full items-center gap-3 border-b border-[#f0ece4] px-3.5 py-3 text-left last:border-0">
+              <IcPdf className="h-5 w-5 shrink-0 text-gris" />
+              <span className="min-w-0 flex-1"><b className="block text-[14.5px]">{mode === 'devis' ? 'Devis' : mode === 'acompte' ? 'Facture d’acompte' : 'Facture'}</b><span className="block text-xs text-gris">{mode === 'devis' ? d.numero : mode === 'acompte' ? d.acompte!.numero : d.facture!.numero} · PDF</span></span>
+              <span className="text-[13px] font-semibold text-gris">Télécharger</span>
+            </button>
           ))}
         </div>
       </section>
@@ -150,7 +155,7 @@ export default function DetailDevis() {
       <div className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-papier from-75% to-transparent px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5">
         <div className="mx-auto flex max-w-lg gap-2">
           <button onClick={principal[1]} disabled={occupe} className="btn-primaire btn-grand flex-1">{occupe ? 'Un instant…' : principal[0]}</button>
-          <button onClick={() => setMenu(true)} aria-label="Autres actions" className="grid min-h-14 w-14 place-items-center rounded-2xl border border-trait bg-white"><IcSuite className="h-[22px] w-[22px]" /></button>
+          {secondaires.length > 0 && <button onClick={() => setMenu(true)} aria-label="Autres actions" className="grid min-h-14 w-14 place-items-center rounded-2xl border border-trait bg-white"><IcSuite className="h-[22px] w-[22px]" /></button>}
         </div>
       </div>
       <Feuille ouverte={!!demande} fermer={() => setDemande(null)}>

@@ -7,6 +7,7 @@ import { euros, totalLigne, totaux } from '../lib/calcul';
 import { enregistrerDevis, getEtat, noterOuverture } from '../lib/store';
 import { supabase } from '../lib/supabase';
 import type { Ligne, RegimeTva } from '../lib/types';
+import { toast } from '../lib/toast';
 
 interface Vue { numero: string; titre: string; lignes: Ligne[]; entreprise: string; regime: RegimeTva; signature?: { nom: string; date: string } }
 
@@ -78,7 +79,7 @@ export default function Signature() {
         await enregistrerDevis({ ...d, statut: 'signe', signature: { nom: nom.trim(), date: new Date().toISOString(), image } });
       }
       setVue({ ...(vue as Vue), signature: { nom: nom.trim(), date: new Date().toISOString() } });
-    } catch { setErreur('La signature n’a pas pu être enregistrée. Réessayez.'); }
+    } catch { toast('La signature n’a pas pu être enregistrée. Réessayez.'); }
     finally { setEnvoi(false); }
   }
 

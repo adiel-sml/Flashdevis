@@ -5,6 +5,7 @@ import { IcCrayon, IcMail, IcMicro, IcPlus, IcRecherche, IcRetour, IcTel } from 
 import { ChampAdresse } from '../components/Saisie';
 import { enregistrerClient, id, useEtat } from '../lib/store';
 import { cleClient, clients, ttc, type FicheClient as Fiche } from '../lib/suivi';
+import { toast } from '../lib/toast';
 
 // Ajout ou modification d'un client (le nom relie le client à ses devis : il ne change plus une fois créé)
 function FormClient({ depart, fermer }: { depart?: Fiche; fermer: (cle?: string) => void }) {
@@ -17,7 +18,7 @@ function FormClient({ depart, fermer }: { depart?: Fiche; fermer: (cle?: string)
     setEnvoi(true); setErreur('');
     const cle = cleClient(c.nom);
     try { await enregistrerClient({ ...c, id: depart?.id ?? carnet.find(x => cleClient(x.nom) === cle)?.id ?? id() }); fermer(cle); }
-    catch { setErreur('Enregistrement impossible. Réessayez.'); setEnvoi(false); }
+    catch { toast('Enregistrement impossible. Réessayez.'); setEnvoi(false); }
   }
   return (
     <form onSubmit={valider} className="space-y-2.5">

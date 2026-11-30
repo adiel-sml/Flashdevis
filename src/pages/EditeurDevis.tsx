@@ -12,6 +12,7 @@ import { clients as listeClients, tarifsEvoques } from '../lib/suivi';
 import { jetonAcces } from '../lib/supabase';
 import type { Client, Devis, Ligne } from '../lib/types';
 import { ErreurAffichable, messageUtilisateur } from '../lib/erreurs';
+import { toast } from '../lib/toast';
 
 const ligneVide = (tva: number): Ligne => ({ id: id(), designation: '', quantite: 1, unite: 'u', prixUnitaireHt: 0, tauxTva: tva, estimation: false });
 const TAUX = [20, 10, 5.5, 0];
@@ -74,7 +75,7 @@ export default function EditeurDevis() {
       setLignes(x => [...x, ...data.lignes.map((l: { designation: string; quantite: number; unite: string; prix_unitaire_ht: number; taux_tva: number; estimation: boolean }) => ({ id: id(), designation: l.designation, quantite: l.quantite, unite: l.unite, prixUnitaireHt: l.prix_unitaire_ht, tauxTva: l.taux_tva, estimation: l.estimation }))]);
       setConseils(data.remarques ?? []);
       setEtape(2);
-    } catch (e) { setErreur(messageUtilisateur(e, 'La rédaction a échoué. Réessayez.')); }
+    } catch (e) { toast(messageUtilisateur(e, 'La rédaction a échoué. Réessayez.')); }
     finally { setChargement(false); }
   }
 
@@ -87,7 +88,7 @@ export default function EditeurDevis() {
       setLignes(x => [...x, ...doc.lignes.map(l => ({ id: id(), designation: l.designation, quantite: l.quantite, unite: l.unite, prixUnitaireHt: l.prix_unitaire_ht, tauxTva: entreprise.regimeTva === 'franchise' ? 0 : l.taux_tva, estimation: false }))]);
       setConseils(doc.remarques ?? []);
       setEtape(2);
-    } catch (e) { setErreur(messageUtilisateur(e, 'Le document n’a pas pu être lu.')); }
+    } catch (e) { toast(messageUtilisateur(e, 'Le document n’a pas pu être lu.')); }
     finally { setChargement(false); }
   }
 
@@ -106,7 +107,7 @@ export default function EditeurDevis() {
       nav(`/app/devis/${final.id}`, { replace: true });
     } catch (e) {
       if (e instanceof ErreurQuota) setQuota(true);
-      else setErreur('Enregistrement impossible. Vérifiez votre connexion et réessayez.');
+      else toast(messageUtilisateur(e, 'Enregistrement impossible. Vérifiez votre connexion et réessayez.'));
     } finally { setEnvoi(false); }
   }
 
