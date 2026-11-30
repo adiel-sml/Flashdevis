@@ -25,9 +25,11 @@ export default function Signature() {
   const [trace, setTrace] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState('');
+  const [connecte, setConnecte] = useState(false);   // un artisan connecté sur ce navigateur : ses propres ouvertures ne comptent pas
 
   useEffect(() => {
     if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => setConnecte(!!data.session));
     // Ouverture comptée par la base, puis notification « devis ouvert » à l'artisan (une seule fois par devis, décidé côté serveur)
     noterOuverture(jeton).then(() => fetch('/api/notifier-ouverture', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jeton }) })).catch(() => undefined);
     supabase.rpc('devis_public', { p_jeton: jeton }).then(({ data, error }) => {
@@ -86,6 +88,7 @@ export default function Signature() {
   return (
     <div className="min-h-screen bg-papier pb-10">
       <div className="mx-auto max-w-lg space-y-4 px-5 pt-6">
+        {connecte && <p className="mb-3 rounded-xl bg-creme px-3 py-2 text-[12.5px] text-encre-600">Vous êtes connecté à FlashDevis sur ce navigateur : si ce devis est le vôtre, cette ouverture n’est pas comptée comme une consultation du client.</p>}
         <p className="text-[13px] font-semibold text-gris">{vue.entreprise} · devis {vue.numero}</p>
         <h1 className="titre-page leading-tight">{vue.titre}</h1>
         <section className="rounded-[18px] border border-trait bg-white px-4 py-1">
