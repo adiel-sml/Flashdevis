@@ -47,7 +47,7 @@ export default async function handler(req: Req, res: Res) {
   if (cle && tropDeRequetes(cle)) return res.status(429).json({ erreur: 'Trop d’imports en une heure. Réessayez plus tard.' });
   const entree = Entree.safeParse(typeof req.body === 'string' ? JSON.parse(req.body) : req.body);
   if (!entree.success) return res.status(400).json({ erreur: 'Choisissez un PDF ou une photo de moins de 3 Mo.' });
-  if (!process.env.ANTHROPIC_API_KEY) return res.status(500).json({ erreur: 'Service d’import non configuré.' });
+  if (!process.env.ANTHROPIC_API_KEY) { console.error('Import : ANTHROPIC_API_KEY manquante'); return res.status(503).json({ erreur: 'L’import est indisponible pour le moment. Réessayez plus tard.' }); }
 
   const { media, donnees } = entree.data;
   const piece = media === 'application/pdf'
@@ -64,7 +64,7 @@ export default async function handler(req: Req, res: Res) {
     if (!reponse.parsed_output.lignes.length) return res.status(422).json({ erreur: 'Aucune ligne de devis trouvée dans ce document.' });
     return res.status(200).json(reponse.parsed_output);
   } catch (e) {
-    if (e instanceof Anthropic.RateLimitError) return res.status(503).json({ erreur: 'Service saturé, réessayez dans un instant.' });
+    if (e instanceof Anthropic.RateLimitError) return res.status(503).json({ erreur: 'Trop de demandes en ce moment. Réessayez dans un instant.' });
     if (e instanceof Anthropic.APIError) { console.error('Import :', e.status, e.message); return res.status(502).json({ erreur: 'Le document n’a pas pu être lu, réessayez.' }); }
     throw e;
   }

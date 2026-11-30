@@ -72,7 +72,7 @@ export default async function handler(req: Req, res: Res) {
   if (cle && tropDeRequetes(cle)) return res.status(429).json({ erreur: 'Trop de devis générés en une heure. Réessayez un peu plus tard.' });
   const entree = Entree.safeParse(typeof req.body === 'string' ? JSON.parse(req.body) : req.body);
   if (!entree.success) return res.status(400).json({ erreur: 'Décrivez le chantier en quelques phrases (2 000 caractères au plus).' });
-  if (!process.env.ANTHROPIC_API_KEY) return res.status(500).json({ erreur: 'Service de génération non configuré.' });
+  if (!process.env.ANTHROPIC_API_KEY) { console.error('Génération : ANTHROPIC_API_KEY manquante'); return res.status(503).json({ erreur: 'La rédaction est indisponible pour le moment. Réessayez plus tard.' }); }
 
   const { texte, metier, regimeTva, tarifs } = entree.data;
   const contexte = [
@@ -96,9 +96,9 @@ export default async function handler(req: Req, res: Res) {
     if (regimeTva === 'franchise') d.lignes.forEach(l => { l.taux_tva = 0; });
     return res.status(200).json(d);
   } catch (e) {
-    if (e instanceof Anthropic.RateLimitError) return res.status(503).json({ erreur: 'Service saturé, réessayez dans un instant.' });
-    if (e instanceof Anthropic.AuthenticationError) return res.status(500).json({ erreur: 'Clé du service invalide.' });
-    if (e instanceof Anthropic.APIError) return res.status(502).json({ erreur: 'Le service de génération ne répond pas, réessayez.' });
+    if (e instanceof Anthropic.RateLimitError) return res.status(503).json({ erreur: 'Trop de demandes en ce moment. Réessayez dans un instant.' });
+    if (e instanceof Anthropic.AuthenticationError) { console.error('Génération : clé Anthropic refusée'); return res.status(503).json({ erreur: 'La rédaction est indisponible pour le moment. Réessayez plus tard.' }); }
+    if (e instanceof Anthropic.APIError) { console.error('Génération :', e.status, e.message); return res.status(502).json({ erreur: 'La rédaction n’a pas abouti. Réessayez.' }); }
     throw e;
   }
 }

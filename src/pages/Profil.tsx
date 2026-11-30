@@ -14,6 +14,7 @@ import { conformite, devisDuMois, QUOTA_GRATUIT } from '../lib/suivi';
 import { supabase } from '../lib/supabase';
 import { activerPush, couperPush, iosHorsAppli, pushActif, pushPossible, testerPush } from '../lib/push';
 import type { Entreprise, Tarif } from '../lib/types';
+import { messageUtilisateur } from '../lib/erreurs';
 
 const Item = ({ to, Ic, lib, valeur }: { to: string; Ic: typeof IcListe; lib: string; valeur?: string }) => (
   <Link to={to} className="flex items-center gap-3 border-b border-[#f0ece4] px-3.5 py-3.5 text-[14.5px] font-semibold last:border-0">
@@ -37,7 +38,7 @@ export default function Profil() {
   const stripe = (action: 'essai' | 'gerer') => async () => {
     if (!supabase) { location.href = '/#tarifs'; return; }
     setOccupe(true); setErreur('');
-    try { await allerVersStripe(action); } catch (x) { setErreur(x instanceof Error ? x.message : 'Paiement indisponible.'); setOccupe(false); }
+    try { await allerVersStripe(action); } catch (x) { setErreur(messageUtilisateur(x, 'Paiement indisponible.')); setOccupe(false); }
   };
   const finLe = abonnement.fin ? new Date(abonnement.fin).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '';
   const detailPro = abonnement.statut === 'trialing' ? `Essai gratuit jusqu’au ${finLe}` : abonnement.statut === 'past_due' ? 'Paiement en attente : mettez à jour votre carte' : finLe ? `Renouvelé le ${finLe}` : 'Devis et factures illimités';
@@ -92,7 +93,7 @@ function NotifsPush() {
   if (!pushPossible() && !iosHorsAppli()) return null;
   async function basculer() {
     setEnvoi(true); setErreur('');
-    try { if (actif) await couperPush(); else await activerPush(); setActif(!actif); } catch (x) { setErreur(x instanceof Error ? x.message : 'Activation impossible.'); } finally { setEnvoi(false); }
+    try { if (actif) await couperPush(); else await activerPush(); setActif(!actif); } catch (x) { setErreur(messageUtilisateur(x, 'Activation impossible.')); } finally { setEnvoi(false); }
   }
   return (
     <div className="mt-3.5 rounded-[18px] border border-trait bg-white px-3.5 py-3">
@@ -199,7 +200,7 @@ function FormTarifs() {
 
 function ChoixLogo({ logo, changer }: { logo?: string | null; changer: (l: string | null) => void }) {
   const [erreur, setErreur] = useState('');
-  const choisir = async (f?: File) => { if (!f) return; setErreur(''); try { changer(await reduireLogo(f)); } catch (x) { setErreur(x instanceof Error ? x.message : 'Image illisible.'); } };
+  const choisir = async (f?: File) => { if (!f) return; setErreur(''); try { changer(await reduireLogo(f)); } catch (x) { setErreur(messageUtilisateur(x, 'Image illisible.')); } };
   return (
     <div>
       <span className="etiquette">Logo (sur vos devis et factures)</span>
@@ -254,7 +255,7 @@ function MesDonnees() {
   };
   async function supprimer() {
     setEnvoi(true); setErreur('');
-    try { await supprimerCompte(); location.href = '/'; } catch (x) { setErreur(x instanceof Error ? x.message : 'Suppression impossible.'); setEnvoi(false); }
+    try { await supprimerCompte(); location.href = '/'; } catch (x) { setErreur(messageUtilisateur(x, 'Suppression impossible.')); setEnvoi(false); }
   }
   return (
     <Rubrique titre="Mes données" pied={null}>

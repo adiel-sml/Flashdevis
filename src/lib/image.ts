@@ -1,6 +1,7 @@
 // Réduit une image choisie par l'artisan (logo) : 300 px au plus, PNG si l'original a de la transparence, sinon JPEG
+import { ErreurAffichable } from './erreurs';
 export async function reduireLogo(fichier: File, cote = 300, maxOctets = 190_000): Promise<string> {
-  if (!/^image\/(png|jpeg|webp)$/.test(fichier.type)) throw new Error('Choisissez une image PNG ou JPEG.');
+  if (!/^image\/(png|jpeg|webp)$/.test(fichier.type)) throw new ErreurAffichable('Choisissez une image PNG ou JPEG.');
   const url = URL.createObjectURL(fichier);
   try {
     const img = await new Promise<HTMLImageElement>((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error('Image illisible.')); i.src = url; });
@@ -9,7 +10,7 @@ export async function reduireLogo(fichier: File, cote = 300, maxOctets = 190_000
     c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
     let sortie = c.toDataURL(fichier.type === 'image/jpeg' ? 'image/jpeg' : 'image/png', 0.88);
     for (let q = 0.8; sortie.length > maxOctets && q > 0.3; q -= 0.15) sortie = c.toDataURL('image/jpeg', q);
-    if (sortie.length > maxOctets) throw new Error('Image trop lourde, même réduite.');
+    if (sortie.length > maxOctets) throw new ErreurAffichable('Image trop lourde, même réduite.');
     return sortie;
   } finally { URL.revokeObjectURL(url); }
 }

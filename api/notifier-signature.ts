@@ -47,7 +47,7 @@ export default async function handler(req: Req, res: Res) {
     }).catch(() => null);
     if (!r?.ok) {
       console.error('Brevo :', r?.status, await r?.text().catch(() => ''));
-      return res.status(502).json({ envoye: false, erreur: 'E-mail refusé par Brevo' });
+      return res.status(502).json({ envoye: false });
     }
   }
   return res.status(200).json({ envoye: true });

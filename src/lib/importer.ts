@@ -1,5 +1,6 @@
 // Import d'un devis ou d'une facture existant : photo réduite (2000 px, JPEG) ou PDF de 3 Mo au plus, lu par le serveur
 import { jetonAcces } from './supabase';
+import { ErreurAffichable } from './erreurs';
 
 export interface DocumentLu { titre: string; client: { nom: string; adresse: string; email: string; telephone: string }; lignes: { designation: string; quantite: number; unite: string; prix_unitaire_ht: number; taux_tva: number }[]; remarques: string[] }
 
@@ -17,12 +18,12 @@ async function photoReduite(f: File): Promise<string> {
 
 export async function importerDocument(f: File): Promise<DocumentLu> {
   const pdf = f.type === 'application/pdf';
-  if (!pdf && !f.type.startsWith('image/')) throw new Error('Choisissez un PDF ou une photo.');
-  if (pdf && f.size > 3_000_000) throw new Error('PDF trop lourd (3 Mo au plus).');
+  if (!pdf && !f.type.startsWith('image/')) throw new ErreurAffichable('Choisissez un PDF ou une photo.');
+  if (pdf && f.size > 3_000_000) throw new ErreurAffichable('PDF trop lourd (3 Mo au plus).');
   const donnees = pdf ? await enBase64(f) : await photoReduite(f);
   const jeton = await jetonAcces();
   const r = await fetch('/api/importer-document', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(jeton ? { Authorization: `Bearer ${jeton}` } : {}) }, body: JSON.stringify({ media: pdf ? 'application/pdf' : 'image/jpeg', donnees }) });
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data.erreur || 'Le document n’a pas pu être lu.');
+  if (!r.ok) throw new ErreurAffichable(data.erreur || 'Le document n’a pas pu être lu.');
   return data as DocumentLu;
 }

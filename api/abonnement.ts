@@ -11,13 +11,13 @@ export default async function handler(req: Req, res: Res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ erreur: 'Méthode non autorisée' });
   const { STRIPE_SECRET_KEY, STRIPE_PRICE_ID } = process.env;
-  if (!STRIPE_SECRET_KEY || !STRIPE_PRICE_ID) return res.status(500).json({ erreur: 'Le paiement n’est pas encore configuré.' });
+  if (!STRIPE_SECRET_KEY || !STRIPE_PRICE_ID) { console.error('Abonnement : STRIPE_SECRET_KEY ou STRIPE_PRICE_ID manquant'); return res.status(503).json({ erreur: 'Le paiement est indisponible pour le moment. Réessayez plus tard.' }); }
   const user = await utilisateur(req);
   if (!user) return res.status(401).json({ erreur: 'Connectez-vous pour gérer votre abonnement.' });
 
   const stripe = new Stripe(STRIPE_SECRET_KEY), db = admin(), site = origine(req);
   const { data: ent, error } = await db.from('entreprises').select('nom, email, stripe_customer_id, abonnement_statut').eq('user_id', user.id).single();
-  if (error || !ent) return res.status(500).json({ erreur: 'Compte introuvable.' });
+  if (error || !ent) { console.error('Abonnement : entreprise illisible', error?.message); return res.status(500).json({ erreur: 'Le paiement est indisponible pour le moment. Réessayez plus tard.' }); }
 
   try {
     // Client Stripe créé une seule fois par artisan, relié à son compte. Un client créé dans l'autre mode (test au lieu de live)

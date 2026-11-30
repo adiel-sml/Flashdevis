@@ -12,6 +12,8 @@ const { version } = JSON.parse(readFileSync(new URL('./package.json', import.met
 const build = `${version}-${Date.now().toString(36)}`
 
 export default defineConfig({
+  // En production, aucun message de console dans l'appli (le détail des erreurs n'apparaît qu'en développement)
+  esbuild: process.argv.includes('build') ? { drop: ['console', 'debugger'] } : {},
   define: { __BUILD__: JSON.stringify(build), __VERSION__: JSON.stringify(version), __DATE_VERSION__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
   plugins: [
     react(),

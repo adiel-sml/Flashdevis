@@ -1,5 +1,6 @@
 // Notifications push sur ce téléphone ou ce navigateur. Sur iPhone, elles ne marchent que dans l'appli installée sur l'écran d'accueil (iOS 16.4 et plus).
 import { jetonAcces, supabase } from './supabase';
+import { ErreurAffichable } from './erreurs';
 
 const CLE = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined;
 export const pushPossible = () => !!(CLE && supabase && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window);
@@ -14,12 +15,12 @@ export async function pushActif() {
 }
 
 export async function activerPush() {
-  if (await Notification.requestPermission() !== 'granted') throw new Error('Notifications refusées. Autorisez-les dans les réglages du téléphone pour FlashDevis.');
+  if (await Notification.requestPermission() !== 'granted') throw new ErreurAffichable('Notifications refusées. Autorisez-les dans les réglages du téléphone pour FlashDevis.');
   const reg = await navigator.serviceWorker.ready;
   const sub = await reg.pushManager.getSubscription() ?? await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: versOctets(CLE!) });
   const j = sub.toJSON(), { data } = await supabase!.auth.getUser();
   const { error } = await supabase!.from('push_abonnements').upsert({ endpoint: sub.endpoint, user_id: data.user!.id, p256dh: j.keys!.p256dh, auth: j.keys!.auth });
-  if (error) throw new Error('Activation impossible. Vérifiez votre connexion et réessayez.');
+  if (error) throw new ErreurAffichable('Activation impossible. Vérifiez votre connexion et réessayez.');
 }
 
 export async function couperPush() {

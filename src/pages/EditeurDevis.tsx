@@ -11,6 +11,7 @@ import { apprendreTarifs, enregistrerDevis, ErreurQuota, getEtat, id, useEtat } 
 import { clients as listeClients, tarifsEvoques } from '../lib/suivi';
 import { jetonAcces } from '../lib/supabase';
 import type { Client, Devis, Ligne } from '../lib/types';
+import { ErreurAffichable, messageUtilisateur } from '../lib/erreurs';
 
 const ligneVide = (tva: number): Ligne => ({ id: id(), designation: '', quantite: 1, unite: 'u', prixUnitaireHt: 0, tauxTva: tva, estimation: false });
 const TAUX = [20, 10, 5.5, 0];
@@ -68,12 +69,12 @@ export default function EditeurDevis() {
         body: JSON.stringify({ texte: description, metier: entreprise.metier, regimeTva: entreprise.regimeTva, tarifs: tarifs.slice(-80).map(({ designation, unite, prixHt }) => ({ designation, unite, prixHt })) }),
       });
       const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(data.erreur || 'La rédaction a échoué. Réessayez.');
+      if (!r.ok) throw new ErreurAffichable(data.erreur || 'La rédaction a échoué. Réessayez.');
       setTitre(x => x || data.titre);
       setLignes(x => [...x, ...data.lignes.map((l: { designation: string; quantite: number; unite: string; prix_unitaire_ht: number; taux_tva: number; estimation: boolean }) => ({ id: id(), designation: l.designation, quantite: l.quantite, unite: l.unite, prixUnitaireHt: l.prix_unitaire_ht, tauxTva: l.taux_tva, estimation: l.estimation }))]);
       setConseils(data.remarques ?? []);
       setEtape(2);
-    } catch (e) { setErreur(e instanceof Error ? e.message : 'La rédaction a échoué. Réessayez.'); }
+    } catch (e) { setErreur(messageUtilisateur(e, 'La rédaction a échoué. Réessayez.')); }
     finally { setChargement(false); }
   }
 
@@ -86,7 +87,7 @@ export default function EditeurDevis() {
       setLignes(x => [...x, ...doc.lignes.map(l => ({ id: id(), designation: l.designation, quantite: l.quantite, unite: l.unite, prixUnitaireHt: l.prix_unitaire_ht, tauxTva: entreprise.regimeTva === 'franchise' ? 0 : l.taux_tva, estimation: false }))]);
       setConseils(doc.remarques ?? []);
       setEtape(2);
-    } catch (e) { setErreur(e instanceof Error ? e.message : 'Le document n’a pas pu être lu.'); }
+    } catch (e) { setErreur(messageUtilisateur(e, 'Le document n’a pas pu être lu.')); }
     finally { setChargement(false); }
   }
 

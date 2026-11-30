@@ -12,13 +12,13 @@ async function corpsBrut(req: Req) {
 export default async function handler(req: Req, res: Res) {
   if (req.method !== 'POST') return res.status(405).json({ erreur: 'Méthode non autorisée' });
   const { STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET } = process.env;
-  if (!STRIPE_SECRET_KEY || !STRIPE_WEBHOOK_SECRET) return res.status(500).json({ erreur: 'Webhook non configuré' });
+  if (!STRIPE_SECRET_KEY || !STRIPE_WEBHOOK_SECRET) { console.error('Webhook : STRIPE_SECRET_KEY ou STRIPE_WEBHOOK_SECRET manquant'); return res.status(503).json({ erreur: 'Indisponible' }); }
   const stripe = new Stripe(STRIPE_SECRET_KEY);
 
   // La signature prouve que l'appel vient bien de Stripe (sinon n'importe qui pourrait se passer Pro)
   let ev: Stripe.Event;
   try { ev = stripe.webhooks.constructEvent(await corpsBrut(req), String(req.headers['stripe-signature'] ?? ''), STRIPE_WEBHOOK_SECRET); }
-  catch { return res.status(400).json({ erreur: 'Signature invalide' }); }
+  catch { return res.status(400).json({ erreur: 'Requête refusée' }); }
 
   let abo: Stripe.Subscription | null = null;
   if (ev.type === 'checkout.session.completed') {
@@ -34,7 +34,7 @@ export default async function handler(req: Req, res: Res) {
   const { error, count } = userId
     ? await db.from('entreprises').update(maj, { count: 'exact' }).eq('user_id', userId)
     : await db.from('entreprises').update(maj, { count: 'exact' }).eq('stripe_customer_id', String(abo.customer));
-  if (error) { console.error('Webhook Stripe, base :', error.message); return res.status(500).json({ erreur: 'Mise à jour impossible' }); }   // Stripe réessaiera
+  if (error) { console.error('Webhook Stripe, base :', error.message); return res.status(500).json({ erreur: 'Indisponible' }); }   // Stripe réessaiera
   if (!count) console.warn('Webhook Stripe : aucun compte pour', abo.customer);
   return res.status(200).json({ recu: true });
 }

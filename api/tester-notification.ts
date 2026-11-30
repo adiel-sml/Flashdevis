@@ -7,8 +7,10 @@ export default async function handler(req: Req, res: Res) {
   if (req.method !== 'POST') return res.status(405).json({ erreur: 'Méthode non autorisée' });
   const u = await utilisateur(req);
   if (!u) return res.status(401).json({ erreur: 'Connectez-vous pour tester les notifications.' });
-  if (!pushConfigure()) return res.status(200).json({ envoye: 0, erreur: 'Clés de notification absentes du serveur (VAPID_PUBLIC_KEY et VAPID_PRIVATE_KEY dans Vercel).' });
-  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return res.status(200).json({ envoye: 0, erreur: 'Clé SUPABASE_SERVICE_ROLE_KEY absente du serveur.' });
+  // détail de configuration seulement hors production (aperçus Vercel, développement) ; en production, un message simple
+  const indispo = (detail: string) => { console.error('Test de notification :', detail); return res.status(200).json({ envoye: 0, erreur: process.env.VERCEL_ENV === 'production' ? 'Les notifications sont indisponibles pour le moment. Réessayez plus tard.' : detail }); };
+  if (!pushConfigure()) return indispo('VAPID_PUBLIC_KEY et VAPID_PRIVATE_KEY absentes du serveur');
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return indispo('SUPABASE_SERVICE_ROLE_KEY absente du serveur');
   const n = await pousser(admin(), u.id, { title: 'Notifications activées', body: 'Vous serez prévenu dès qu’un client ouvre ou signe un devis.', url: '/app/profil' });
   return res.status(200).json({ envoye: n, erreur: n ? undefined : 'Aucun téléphone abonné : activez les notifications sur ce téléphone, puis réessayez.' });
 }
