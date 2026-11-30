@@ -1,5 +1,5 @@
-// Fonction serveur : prévient l'artisan par notification push quand son client ouvre le devis pour la première fois.
-// Appelée par la page de signature ; la base garantit une seule notification par devis.
+// Fonction serveur : prévient l'artisan par notification push quand son client consulte le devis.
+// Appelée par la page de signature ; la base limite à une notification par heure et par devis.
 import { admin, type Req, type Res } from './_serveur.js';
 import { pousser, pushConfigure } from './_push.js';
 
@@ -15,6 +15,7 @@ export default async function handler(req: Req, res: Res) {
   const { data: d, error } = await db.rpc('reserver_notification_ouverture', { p_jeton: body.jeton });
   if (error) { console.error('Notification d’ouverture :', error.message); return res.status(200).json({ envoye: false }); }
   if (!d?.user_id) return res.status(200).json({ envoye: false });   // déjà prévenu, pas encore ouvert, ou déjà signé
-  const n = await pousser(db, d.user_id, { title: `${d.client || 'Votre client'} a ouvert votre devis`, body: `${d.titre} · ${d.numero}`, url: `/app/devis/${d.id}` });
+  const fois = Number(d.ouvertures ?? 1);
+  const n = await pousser(db, d.user_id, { title: `${d.client || 'Votre client'} ${fois > 1 ? 'consulte à nouveau' : 'a ouvert'} votre devis`, body: `${d.titre} · ${d.numero}${fois > 1 ? ` · ${fois} consultations` : ''}`, url: `/app/devis/${d.id}` });
   return res.status(200).json({ envoye: n > 0 });
 }

@@ -15,6 +15,8 @@ import { toast } from '../lib/toast';
 const ETAPES = ['Rédigé', 'Envoyé', 'Signé', 'Facturé', 'Payé'] as const;
 const RANG = { brouillon: 0, envoye: 1, refuse: 1, signe: 2, facture: 3, payee: 4 } as const;
 const date = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '');
+// Date complète avec l'heure : « 30 novembre 2026 à 23 h 35 »
+const dateHeure = (iso?: string) => { if (!iso) return ''; const x = new Date(iso); return `${x.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })} à ${x.getHours()} h ${String(x.getMinutes()).padStart(2, '0')}`; };
 const prenom = (d: Devis) => d.client.nom || 'le client';
 
 function Frise({ d }: { d: Devis }) {
@@ -42,7 +44,7 @@ function Encart({ d }: { d: Devis }) {
     const j = jours(dateEnvoi(d));
     ton = j >= RELANCE_DEVIS_J ? 'bg-flash-100' : 'bg-info-pale';
     titre = j === 0 ? 'Envoyé aujourd’hui' : j >= RELANCE_DEVIS_J ? `Pas de réponse depuis ${j} jours` : `Envoyé il y a ${j} jour${j > 1 ? 's' : ''}`;
-    texte = d.ouvertures ? `Consulté ${d.ouvertures} fois, dernière fois le ${date(d.ouvertLe)}.` : 'Pas encore consulté par le client.';
+    texte = d.ouvertures ? `Consulté ${d.ouvertures} fois, dernière consultation le ${dateHeure(d.ouvertLe)}.` : 'Pas encore consulté par le client.';
   }
   if (e === 'signe') {
     ton = 'bg-ok-pale'; titre = d.signature ? `Signé par ${d.signature.nom} le ${date(d.signature.date)}` : 'Marqué comme signé';
