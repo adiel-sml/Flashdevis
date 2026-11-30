@@ -3,15 +3,19 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // Appli installable sur l'écran d'accueil (téléphone, tablette, ordinateur) ; une nouvelle version s'installe toute seule
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
 
 // Version affichée dans Profil : celle de package.json (à augmenter à chaque mise en ligne) et la date de construction
+// Numéro de construction, unique à chaque mise en ligne : l'appli le compare à /version.json pour se mettre à jour toute seule
+const build = `${version}-${Date.now().toString(36)}`
+
 export default defineConfig({
-  define: { __VERSION__: JSON.stringify(version), __DATE_VERSION__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
+  define: { __BUILD__: JSON.stringify(build), __VERSION__: JSON.stringify(version), __DATE_VERSION__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
   plugins: [
     react(),
+    { name: 'version-json', apply: 'build', closeBundle() { writeFileSync('dist/version.json', JSON.stringify({ build, version })) } },
     VitePWA({
       registerType: 'prompt',   // la mise à jour est chargée par src/lib/maj.ts, jamais pendant une saisie
       injectRegister: false,
