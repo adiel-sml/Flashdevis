@@ -55,6 +55,7 @@ function Confidentialite() {
       <li><b>Devis et factures</b>, y compris les coordonnées des clients de l’utilisateur. L’éditeur les traite pour le compte de l’utilisateur, uniquement pour fournir le service.</li>
       <li><b>Signature des clients</b> : nom, image de la signature, date, et nombre d’ouvertures du lien de signature.</li>
       <li><b>Abonnement</b> : identifiant client et statut d’abonnement chez Stripe. Les données de carte bancaire sont traitées par Stripe et ne passent jamais par FlashDevis.</li>
+      <li><b>Notifications</b> : si vous les activez, l’adresse technique de votre téléphone pour les notifications, transmises par le service de votre navigateur (Apple, Google ou Mozilla). Désactivables à tout moment dans Profil.</li>
       <li><b>Mesure d’audience</b> : statistiques de visite anonymes, sans cookie (Vercel Web Analytics).</li>
     </ul>
     <Titre>Prestataires</Titre>

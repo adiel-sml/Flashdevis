@@ -34,7 +34,7 @@ def page(titre_cache, titre, intro, bouton, pied):
         </tr></table>
         <p style="margin:12px 0 30px 0;font-size:14px;line-height:1.5;color:#7a808c;">Tapez ce code dans l’appli FlashDevis. Il est valable une heure.</p>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-top:1px solid #ece8df;font-size:0;line-height:0;">&nbsp;</td></tr></table>
-        <p style="margin:26px 0 16px 0;font-size:15px;line-height:1.55;color:#4b5161;">Vous lisez cet e-mail sur l’appareil où vous utilisez FlashDevis ? Un toucher suffit :</p>
+        <p style="margin:26px 0 16px 0;font-size:15px;line-height:1.55;color:#4b5161;">Vous utilisez FlashDevis dans le navigateur de cet appareil ? Ce bouton vous connecte directement. Dans l’appli installée sur l’écran d’accueil, tapez plutôt le code ci-dessus.</p>
         <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
           <td align="center" bgcolor="#f5a800" style="border-radius:12px;">
             <a href="{{{{ .ConfirmationURL }}}}" target="_blank" style="display:inline-block;padding:14px 28px;font-family:Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;color:#111827;text-decoration:none;border-radius:12px;">{bouton}</a>
@@ -56,9 +56,9 @@ def page(titre_cache, titre, intro, bouton, pied):
 (ICI / 'connexion.html').write_text(page(
   'Votre code de connexion à FlashDevis', 'Votre code de connexion',
   'Bonjour, voici de quoi vous connecter à FlashDevis. Pas de mot de passe à retenir.',
-  'Me connecter', 'Vous n’avez pas demandé à vous connecter ? Ignorez simplement cet e-mail, votre compte reste protégé.'), encoding='utf-8')
+  'Me connecter dans le navigateur', 'Vous n’avez pas demandé à vous connecter ? Ignorez simplement cet e-mail, votre compte reste protégé.'), encoding='utf-8')
 (ICI / 'inscription.html').write_text(page(
   'Bienvenue sur FlashDevis : votre code pour commencer', 'Bienvenue sur FlashDevis',
   'Votre compte est presque prêt. Confirmez votre adresse e-mail pour faire votre premier devis en une minute.',
-  'Confirmer et commencer', 'Vous n’avez pas créé de compte FlashDevis ? Ignorez cet e-mail, aucun compte ne sera activé.'), encoding='utf-8')
+  'Commencer dans le navigateur', 'Vous n’avez pas créé de compte FlashDevis ? Ignorez cet e-mail, aucun compte ne sera activé.'), encoding='utf-8')
 print('connexion.html, inscription.html')

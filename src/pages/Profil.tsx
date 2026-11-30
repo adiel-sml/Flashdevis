@@ -12,6 +12,7 @@ import { supprimerCompte } from '../lib/compte';
 import { enregistrerEntreprise, enregistrerTarifs, getEtat, id, useEtat } from '../lib/store';
 import { conformite, devisDuMois, QUOTA_GRATUIT } from '../lib/suivi';
 import { supabase } from '../lib/supabase';
+import { activerPush, couperPush, iosHorsAppli, pushActif, pushPossible } from '../lib/push';
 import type { Entreprise, Tarif } from '../lib/types';
 
 const Item = ({ to, Ic, lib, valeur }: { to: string; Ic: typeof IcListe; lib: string; valeur?: string }) => (
@@ -73,11 +74,34 @@ export default function Profil() {
       {paiement === 'ok' && <p role="status" className="mt-2 rounded-xl bg-ok-pale px-3 py-2 text-center text-[13px] font-semibold text-ok">Offre Pro activée. Devis illimités.</p>}
       {paiement === 'lent' && <p role="status" className="mt-2 text-center text-[13px] text-gris">Paiement reçu. L’offre Pro s’active dans quelques instants, rechargez la page si besoin.</p>}
       {erreur && <p role="alert" className="mt-2 text-center text-[13px] text-alerte">{erreur}</p>}
+      <NotifsPush />
       <div className="mt-3.5 overflow-hidden rounded-[18px] border border-trait bg-white">
         <Link to="/app/profil/donnees" className="flex items-center px-3.5 py-3.5 text-[14.5px] font-semibold">Mes données<IcChevron className="ml-auto h-4 w-4 text-[#c0b9ab]" /></Link>
         <Link to="/conditions" className="flex items-center border-t border-[#f0ece4] px-3.5 py-3.5 text-[14.5px] font-semibold">Conditions et confidentialité<IcChevron className="ml-auto h-4 w-4 text-[#c0b9ab]" /></Link>
         {supabase && <button onClick={() => supabase!.auth.signOut()} className="w-full border-t border-[#f0ece4] px-3.5 py-3.5 text-left text-[14.5px] font-semibold text-alerte">Se déconnecter</button>}
       </div>
+    </div>
+  );
+}
+
+// Notifications push sur ce téléphone : prévenu dès qu'un client signe un devis
+function NotifsPush() {
+  const [actif, setActif] = useState<boolean | null>(null), [envoi, setEnvoi] = useState(false), [erreur, setErreur] = useState('');
+  useEffect(() => { pushActif().then(setActif).catch(() => setActif(false)); }, []);
+  if (!pushPossible() && !iosHorsAppli()) return null;
+  async function basculer() {
+    setEnvoi(true); setErreur('');
+    try { if (actif) await couperPush(); else await activerPush(); setActif(!actif); } catch (x) { setErreur(x instanceof Error ? x.message : 'Activation impossible.'); } finally { setEnvoi(false); }
+  }
+  return (
+    <div className="mt-3.5 rounded-[18px] border border-trait bg-white px-3.5 py-3">
+      <div className="flex items-center gap-3">
+        <span className="flex-1"><b className="block text-[14.5px]">Notifications sur ce téléphone</b><span className="text-[13px] text-gris">Dès qu’un client signe un devis</span></span>
+        {pushPossible() && !iosHorsAppli() && <button type="button" role="switch" aria-checked={!!actif} aria-label="Notifications sur ce téléphone" disabled={envoi || actif === null} onClick={basculer}
+          className={`relative h-7 w-12 shrink-0 rounded-full transition ${actif ? 'bg-[#f5a800]' : 'bg-[#d9d4ca]'}`}><span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${actif ? 'left-[22px]' : 'left-0.5'}`} /></button>}
+      </div>
+      {iosHorsAppli() && <p className="mt-2 text-[13px] text-gris">Sur iPhone, installez d’abord FlashDevis sur l’écran d’accueil (Partager, puis « Sur l’écran d’accueil »), puis activez les notifications depuis l’appli.</p>}
+      {erreur && <p role="alert" className="mt-2 text-[13px] text-alerte">{erreur}</p>}
     </div>
   );
 }

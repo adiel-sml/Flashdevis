@@ -30,6 +30,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [/^\/api\//],   // les fonctions serveur ne passent jamais par le cache
+        importScripts: ['push-sw.js'],   // affichage des notifications push
       },
     }),
   ],
