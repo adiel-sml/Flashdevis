@@ -8,6 +8,8 @@ export const RELANCE_FACTURE_J = 15;  // une facture impayée depuis 15 jours es
 export const QUOTA_GRATUIT = 3;
 
 export const jours = (depuis: string | undefined, maintenant = Date.now()) => (depuis ? Math.max(0, Math.floor((maintenant - new Date(depuis).getTime()) / JOUR)) : 0);
+// Échéance de la facture : fixée par la base à l'émission ; 30 jours pour les factures émises avant ce réglage
+export const echeance = (d: Devis) => d.facture && (d.facture.echeance ?? new Date(new Date(d.facture.date).getTime() + 30 * JOUR).toISOString());
 export const dateEnvoi = (d: Devis) => d.envoyeLe ?? d.dateCreation;
 export const ttc = (d: Devis, regime: RegimeTva) => totaux(d.lignes, regime).ttc;
 // Montant TTC de la facture d'acompte (0 sans acompte), et ce qui reste dû sur le devis

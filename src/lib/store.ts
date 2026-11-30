@@ -38,20 +38,24 @@ type Ligne = Record<string, unknown>;
 const versEntreprise = (r: Ligne): Entreprise => ({
   nom: r.nom as string, metier: r.metier as string, siret: r.siret as string, adresse: r.adresse as string, email: r.email as string, telephone: r.telephone as string,
   regimeTva: r.regime_tva as Entreprise['regimeTva'], numeroTva: r.numero_tva as string, assurance: r.assurance as string, validiteJours: Number(r.validite_jours),
-  conditionsPaiement: r.conditions_paiement as string, acomptePct: Number(r.acompte_pct), logo: (r.logo as string | null) ?? null,
+  conditionsPaiement: r.conditions_paiement as string, acomptePct: Number(r.acompte_pct), delaiPaiementJours: Number(r.delai_paiement_jours ?? 30), relancesAuto: !!r.relances_auto, logo: (r.logo as string | null) ?? null,
 });
 const depuisEntreprise = (e: Entreprise) => ({
   nom: e.nom, metier: e.metier, siret: e.siret, adresse: e.adresse, email: e.email, telephone: e.telephone, regime_tva: e.regimeTva, numero_tva: e.numeroTva,
   assurance: e.assurance, validite_jours: e.validiteJours, conditions_paiement: e.conditionsPaiement, acompte_pct: e.acomptePct,
   // le logo n'est envoyé que s'il a été touché (la colonne n'existe qu'après la migration 0003)
   ...(e.logo !== undefined ? { logo: e.logo } : {}),
+  // colonnes de la migration 0009 : envoyées seulement si la base les a
+  ...(colonnesRelances ? { delai_paiement_jours: e.delaiPaiementJours, relances_auto: e.relancesAuto } : {}),
 });
+let colonnesRelances = false;
 const versDevis = (r: Ligne): Devis => ({
   id: r.id as string, numero: r.numero as string, titre: r.titre as string, client: r.client as Devis['client'], lignes: r.lignes as Devis['lignes'],
   remarques: r.remarques as string, dateCreation: r.cree_le as string, statut: r.statut as Devis['statut'], jeton: r.jeton_signature as string,
   signature: (r.signature as Devis['signature']) ?? undefined, facture: (r.facture as Devis['facture']) ?? undefined,
   acompte: r.acompte ? (({ payee_le, ...x }) => ({ ...x, payeeLe: payee_le }))(r.acompte as Devis['acompte'] & { payee_le?: string | null }) : undefined,
   envoyeLe: (r.envoye_le as string) ?? undefined, payeeLe: (r.payee_le as string) ?? undefined, ouvertures: Number(r.ouvertures ?? 0), ouvertLe: (r.ouvert_le as string) ?? undefined,
+  relanceAutoEtape: Number(r.relance_auto_etape ?? 0), relanceAutoLe: (r.relance_auto_le as string) ?? undefined, relancesStop: !!r.relances_stop,
 });
 const versTarif = (r: Ligne): Tarif => ({ id: r.id as string, designation: r.designation as string, unite: r.unite as string, prixHt: Number(r.prix_ht) });
 const verifier = <T,>({ data, error }: { data: T; error: { message: string } | null }) => {
@@ -69,6 +73,7 @@ export async function charger() {
     supabase.from('clients').select('id, nom, adresse, email, telephone'),   // sans la migration 0005, la table manque : carnet vide
   ]);
   const ent = verifier(e) as Ligne;
+  colonnesRelances = 'relances_auto' in ent;
   publier({ entreprise: versEntreprise(ent), plan: ent.plan as Etat['plan'], abonnement: { statut: (ent.abonnement_statut as string) ?? null, fin: (ent.abonnement_fin as string) ?? null }, tarifs: (verifier(t) as Ligne[]).map(versTarif), devis: (verifier(d) as Ligne[]).map(versDevis), clients: c.error ? [] : (c.data as ClientCarnet[]), pret: true });
 }
 export const vider = () => publier({ ...vide, pret: false });
@@ -132,7 +137,7 @@ export async function facturerAcompte(d: Devis, pct: number): Promise<Devis> {
 export async function facturerDevis(d: Devis): Promise<Devis> {
   let final: Devis;
   if (supabase) final = versDevis(verifier(await supabase.rpc('facturer_devis', { p_devis: d.id })) as Ligne);
-  else final = { ...d, statut: 'facture', facture: { numero: prochainNumero('F', new Date().getFullYear(), numerosFactures()), date: new Date().toISOString(), payee: false } };
+  else final = { ...d, statut: 'facture', facture: { numero: prochainNumero('F', new Date().getFullYear(), numerosFactures()), date: new Date().toISOString(), payee: false, echeance: new Date(Date.now() + etat.entreprise.delaiPaiementJours * 86_400_000).toISOString() } };
   publier({ ...etat, devis: etat.devis.map(x => (x.id === final.id ? final : x)) });
   return final;
 }

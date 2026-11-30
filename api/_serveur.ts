@@ -1,7 +1,7 @@
 // Outils partagés des fonctions serveur (fichier préfixé par _ : Vercel n'en fait pas une route)
 import { createClient } from '@supabase/supabase-js';
 
-export interface Req { method?: string; body?: unknown; headers: Record<string, string | string[] | undefined>; socket?: { remoteAddress?: string }; [Symbol.asyncIterator]?: () => AsyncIterator<Buffer | string> }
+export interface Req { method?: string; url?: string; body?: unknown; headers: Record<string, string | string[] | undefined>; socket?: { remoteAddress?: string }; [Symbol.asyncIterator]?: () => AsyncIterator<Buffer | string> }
 export interface Res { status(code: number): Res; json(body: unknown): void; setHeader(name: string, value: string): void; end?(body?: string): void }
 
 const url = () => process.env.VITE_SUPABASE_URL ?? '';

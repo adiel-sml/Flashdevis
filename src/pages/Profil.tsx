@@ -114,11 +114,11 @@ const Champ = ({ lib, children, aide }: { lib: string; children: ReactNode; aide
 
 const CONDITIONS = ['Paiement à réception de facture, par virement.', 'Paiement à 30 jours, par virement.', 'Paiement à la fin des travaux, par virement ou chèque.'];
 // Choix rapide parmi des valeurs courantes, sans saisie (une valeur personnalisée reste possible)
-function Choix({ lib, options, valeur, suffixe, changer }: { lib: string; options: number[]; valeur: number; suffixe: string; changer: (v: number) => void }) {
+function Choix({ lib, options, valeur, suffixe, changer, zero = 'Aucun' }: { lib: string; options: number[]; valeur: number; suffixe: string; changer: (v: number) => void; zero?: string }) {
   return (
     <div><span className="etiquette">{lib}</span>
       <div className="flex flex-wrap gap-2">
-        {options.map(o => <button key={o} type="button" onClick={() => changer(o)} className={`puce ${valeur === o ? 'puce-on' : ''}`}>{o === 0 ? 'Aucun' : `${o}${suffixe}`}</button>)}
+        {options.map(o => <button key={o} type="button" onClick={() => changer(o)} className={`puce ${valeur === o ? 'puce-on' : ''}`}>{o === 0 ? zero : `${o}${suffixe}`}</button>)}
         {!options.includes(valeur) && <span className="puce puce-on">{valeur}{suffixe}</span>}
       </div>
     </div>
@@ -161,6 +161,15 @@ function FormEntreprise({ section }: { section: 'entreprise' | 'tva' | 'paiement
         <div><span className="etiquette">Conditions de paiement</span>
           <div className="mb-2 flex flex-wrap gap-2">{CONDITIONS.map(c => <button key={c} type="button" onClick={() => setE({ ...e, conditionsPaiement: c })} className={`puce ${e.conditionsPaiement === c ? 'puce-on' : ''}`}>{((x: string) => x[0].toUpperCase() + x.slice(1))(c.replace(/\.$/, '').replace(/^Paiement /, '').replace(/, par virement.*$/, ''))}</button>)}</div>
           <textarea className="champ min-h-20" value={e.conditionsPaiement} onChange={ev => setE({ ...e, conditionsPaiement: ev.target.value })} />
+        </div>
+        <Choix lib="Échéance des factures" options={[0, 15, 30, 45]} valeur={e.delaiPaiementJours} suffixe=" jours" zero="À réception" changer={v => setE({ ...e, delaiPaiementJours: v })} />
+        <div className="rounded-[18px] border border-trait bg-white px-3.5 py-3">
+          <div className="flex items-center gap-3">
+            <span className="flex-1"><b className="block text-[14.5px]">Relances automatiques par e-mail</b><span className="text-[13px] text-gris">Rappel au client 3 jours avant l’échéance, puis 3, 7 et 15 jours après si la facture n’est pas payée. Tout s’arrête dès qu’elle est marquée payée.</span></span>
+            <button type="button" role="switch" aria-checked={e.relancesAuto} aria-label="Relances automatiques par e-mail" onClick={() => setE({ ...e, relancesAuto: !e.relancesAuto })}
+              className={`relative h-7 w-12 shrink-0 rounded-full transition ${e.relancesAuto ? 'bg-[#f5a800]' : 'bg-[#d9d4ca]'}`}><span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${e.relancesAuto ? 'left-[22px]' : 'left-0.5'}`} /></button>
+          </div>
+          {e.relancesAuto && <p className="mt-2 text-[13px] text-gris">{e.email ? `Les e-mails partent à votre nom ; les réponses des clients arrivent sur ${e.email}.` : 'Ajoutez votre e-mail dans « Entreprise » pour recevoir les réponses des clients.'} Concerne les factures émises à partir de maintenant.</p>}
         </div>
       </>}
     </Rubrique>

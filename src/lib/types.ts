@@ -15,6 +15,8 @@ export interface Entreprise {
   validiteJours: number;
   conditionsPaiement: string;
   acomptePct: number;
+  delaiPaiementJours: number; // échéance des factures, en jours après leur émission (0 : à réception)
+  relancesAuto: boolean;      // rappels envoyés au client par e-mail autour de l'échéance
   logo?: string | null; // image réduite (data URL PNG ou JPEG), en tête des devis et factures
 }
 
@@ -56,17 +58,21 @@ export interface Devis {
   dateCreation: string; // ISO
   statut: StatutDevis;
   signature?: { nom: string; date: string; image: string };
-  facture?: { numero: string; date: string; payee: boolean };
+  facture?: { numero: string; date: string; payee: boolean; echeance?: string };
   acompte?: { numero: string; date: string; pct: number; payee: boolean; payeeLe?: string | null }; // facture d'acompte, émise sur le devis signé
   jeton?: string; // lien secret de signature (attribué par la base)
   envoyeLe?: string; // date du premier envoi au client
   payeeLe?: string; // date de paiement de la facture
   ouvertures?: number; // nombre d'ouvertures du lien par le client
   ouvertLe?: string; // dernière ouverture du lien
+  relanceAutoEtape?: number; // dernière relance automatique envoyée (1 : rappel avant échéance … 4 : relance ferme)
+  relanceAutoLe?: string;
+  relancesStop?: boolean;    // le client a demandé à ne plus recevoir de rappel pour cette facture
 }
 
 export const entrepriseVide: Entreprise = {
   nom: '', metier: '', siret: '', adresse: '', email: '', telephone: '',
   regimeTva: 'normal', numeroTva: '', assurance: '', validiteJours: 30,
   conditionsPaiement: 'Paiement à réception de facture, par virement.', acomptePct: 30,
+  delaiPaiementJours: 30, relancesAuto: false,
 };

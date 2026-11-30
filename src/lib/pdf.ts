@@ -3,6 +3,7 @@ import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { euros as eurosEcran, partAcompte, solde, totalLigne, totaux } from './calcul';
 import type { Devis, Entreprise } from './types';
+import { echeance } from './suivi';
 
 // jsPDF (Helvetica) n'a pas l'espace fine insécable du format français : remplacée par une espace simple
 const euros = (n: number) => eurosEcran(n).replace(/[\u202f\u00a0]/g, ' ');
@@ -37,7 +38,7 @@ export function pdfDocument(d: Devis, e: Entreprise, mode: 'devis' | 'facture' |
   const meta = ac
     ? [`N° ${ac.numero}`, `Date : ${date(ac.date)}`, 'Payable à réception', `Devis d’origine : ${d.numero}`]
     : facture
-    ? [`N° ${d.facture!.numero}`, `Date : ${date(d.facture!.date)}`, `Échéance : ${date(plusJours(d.facture!.date, 30))}`, `Devis d’origine : ${d.numero}`]
+    ? [`N° ${d.facture!.numero}`, `Date : ${date(d.facture!.date)}`, `Échéance : ${date(echeance(d)!)}`, `Devis d’origine : ${d.numero}`]
     : [`N° ${d.numero}`, `Date : ${date(d.dateCreation)}`, `Valable jusqu’au ${date(plusJours(d.dateCreation, e.validiteJours))}`];
   doc.text(meta, 195, 24, { align: 'right' });
 

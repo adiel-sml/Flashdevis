@@ -7,7 +7,7 @@ import { euros, partAcompte, totalLigne, totaux } from '../lib/calcul';
 import { emailClient, envoyerDevis, lienSignature, relancerAcompte, relancerDevis, relancerFacture } from '../lib/messages';
 import { pdfDocument } from '../lib/pdf';
 import { enregistrerDevis, facturerAcompte, facturerDevis, supprimerDevis, useEtat } from '../lib/store';
-import { cleClient, dateEnvoi, etape, jours, RELANCE_DEVIS_J, RELANCE_FACTURE_J } from '../lib/suivi';
+import { cleClient, dateEnvoi, echeance, etape, jours, RELANCE_DEVIS_J, RELANCE_FACTURE_J } from '../lib/suivi';
 import type { Devis } from '../lib/types';
 import { messageUtilisateur } from '../lib/erreurs';
 import { toast } from '../lib/toast';
@@ -53,7 +53,7 @@ function Encart({ d }: { d: Devis }) {
       : `Acompte ${d.acompte.numero} en attente de règlement.`;
     if (d.acompte && !d.acompte.payee && jours(d.acompte.date) >= RELANCE_DEVIS_J) ton = 'bg-alerte-pale';
   }
-  if (e === 'facture') { const j = jours(d.facture!.date); ton = j >= RELANCE_FACTURE_J ? 'bg-alerte-pale' : 'bg-flash-100'; titre = `Facture ${d.facture!.numero} · ${j >= RELANCE_FACTURE_J ? `impayée depuis ${j} jours` : `émise le ${date(d.facture!.date)}`}`; texte = 'En attente de règlement.'; }
+  if (e === 'facture') { const j = jours(d.facture!.date); ton = j >= RELANCE_FACTURE_J ? 'bg-alerte-pale' : 'bg-flash-100'; titre = `Facture ${d.facture!.numero} · ${j >= RELANCE_FACTURE_J ? `impayée depuis ${j} jours` : `émise le ${date(d.facture!.date)}`}`; texte = `Échéance le ${date(echeance(d)!)}.${d.relanceAutoLe ? ` Relance automatique envoyée le ${date(d.relanceAutoLe)}.` : ''}${d.relancesStop ? ' Le client a demandé à ne plus recevoir de rappel.' : ''}`; }
   if (e === 'payee') { ton = 'bg-ok-pale'; titre = `Payée${d.payeeLe ? ` le ${date(d.payeeLe)}` : ''}`; texte = `Facture ${d.facture!.numero} réglée.`; }
   if (e === 'refuse') { titre = 'Refusé'; texte = 'Vous pouvez le modifier et le renvoyer.'; }
   return <div className={`mt-4 flex gap-2.5 rounded-[14px] px-3.5 py-3 text-[13px] ${ton}`}><IcHorloge className="mt-0.5 h-5 w-5 shrink-0 text-encre-600" /><div><b className="block text-sm">{titre}</b>{texte}</div></div>;
