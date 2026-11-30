@@ -37,23 +37,23 @@ function Frise({ d }: { d: Devis }) {
 function Encart({ d }: { d: Devis }) {
   const e = etape(d);
   let ton = 'bg-creme', titre = '', texte: ReactNode = '';
-  if (e === 'brouillon') { titre = 'Pas encore envoyé'; texte = `Envoyez-le à ${prenom(d)} : il pourra le signer sur son téléphone, sans compte.`; }
+  if (e === 'brouillon') { titre = 'Brouillon'; texte = 'Prêt à être envoyé au client.'; }
   if (e === 'envoye') {
     const j = jours(dateEnvoi(d));
     ton = j >= RELANCE_DEVIS_J ? 'bg-flash-100' : 'bg-info-pale';
     titre = j === 0 ? 'Envoyé aujourd’hui' : j >= RELANCE_DEVIS_J ? `Pas de réponse depuis ${j} jours` : `Envoyé il y a ${j} jour${j > 1 ? 's' : ''}`;
-    texte = d.ouvertures ? `Le lien a été ouvert ${d.ouvertures} fois, la dernière le ${date(d.ouvertLe)}.` : 'Le client n’a pas encore ouvert le lien.';
+    texte = d.ouvertures ? `Consulté ${d.ouvertures} fois, dernière fois le ${date(d.ouvertLe)}.` : 'Pas encore consulté par le client.';
   }
   if (e === 'signe') {
     ton = 'bg-ok-pale'; titre = d.signature ? `Signé par ${d.signature.nom} le ${date(d.signature.date)}` : 'Marqué comme signé';
-    texte = !d.acompte ? 'Facturez l’acompte, faites les travaux, puis facturez le solde en un geste.'
-      : d.acompte.payee ? `Acompte ${d.acompte.numero} payé. Une fois les travaux faits, facturez le solde.`
-      : `Acompte ${d.acompte.numero} facturé le ${date(d.acompte.date)}, en attente de paiement.`;
+    texte = !d.acompte ? 'Prochaine étape : la facturation.'
+      : d.acompte.payee ? `Acompte ${d.acompte.numero} réglé. Reste à facturer le solde.`
+      : `Acompte ${d.acompte.numero} en attente de règlement.`;
     if (d.acompte && !d.acompte.payee && jours(d.acompte.date) >= RELANCE_DEVIS_J) ton = 'bg-alerte-pale';
   }
-  if (e === 'facture') { const j = jours(d.facture!.date); ton = j >= RELANCE_FACTURE_J ? 'bg-alerte-pale' : 'bg-flash-100'; titre = `Facture ${d.facture!.numero} · ${j >= RELANCE_FACTURE_J ? `impayée depuis ${j} jours` : `émise le ${date(d.facture!.date)}`}`; texte = 'Marquez-la payée dès réception du virement.'; }
-  if (e === 'payee') { ton = 'bg-ok-pale'; titre = `Payée${d.payeeLe ? ` le ${date(d.payeeLe)}` : ''}`; texte = `Facture ${d.facture!.numero} réglée. Chantier bouclé.`; }
-  if (e === 'refuse') { titre = 'Refusé par le client'; texte = 'Vous pouvez l’ajuster et le renvoyer.'; }
+  if (e === 'facture') { const j = jours(d.facture!.date); ton = j >= RELANCE_FACTURE_J ? 'bg-alerte-pale' : 'bg-flash-100'; titre = `Facture ${d.facture!.numero} · ${j >= RELANCE_FACTURE_J ? `impayée depuis ${j} jours` : `émise le ${date(d.facture!.date)}`}`; texte = 'En attente de règlement.'; }
+  if (e === 'payee') { ton = 'bg-ok-pale'; titre = `Payée${d.payeeLe ? ` le ${date(d.payeeLe)}` : ''}`; texte = `Facture ${d.facture!.numero} réglée.`; }
+  if (e === 'refuse') { titre = 'Refusé'; texte = 'Vous pouvez le modifier et le renvoyer.'; }
   return <div className={`mt-4 flex gap-2.5 rounded-[14px] px-3.5 py-3 text-[13px] ${ton}`}><IcHorloge className="mt-0.5 h-5 w-5 shrink-0 text-encre-600" /><div><b className="block text-sm">{titre}</b>{texte}</div></div>;
 }
 
@@ -104,7 +104,7 @@ export default function DetailDevis() {
     ...(acompteDu && (acompteEnRetard || e !== 'signe') ? [[IcEuro, 'Marquer l’acompte payé', payerAcompte] as [typeof IcPdf, string, () => void]] : []),
     ...(e === 'signe' && d.acompte && !d.acompte.payee ? [[IcPdf, facturerSolde[0], facturerSolde[1]] as [typeof IcPdf, string, () => void]] : []),
     ...(e === 'signe' && !d.acompte && pct > 0 ? [[IcPdf, 'Facturer directement le total', faire(() => facturerDevis(d))] as [typeof IcPdf, string, () => void]] : []),
-    ...(!d.facture && e !== 'brouillon' ? [[IcLien, 'Copier le lien de signature', copier] as [typeof IcPdf, string, () => void]] : []),
+    ...(e === 'envoye' ? [[IcLien, 'Copier le lien de signature', copier] as [typeof IcPdf, string, () => void]] : []),
     ...(e === 'envoye' ? [[IcCoche, 'Marquer comme signé', faire(() => maj({ statut: 'signe' }))] as [typeof IcPdf, string, () => void], [IcCorbeille, 'Marquer comme refusé', faire(() => maj({ statut: 'refuse' }))] as [typeof IcPdf, string, () => void]] : []),
     ...(e === 'envoye' || e === 'refuse' ? [[IcLien, 'Renvoyer le devis', envoyer] as [typeof IcPdf, string, () => void]] : []),
     ...(impayeLongtemps ? [[IcEuro, 'Marquer comme payée', faire(() => maj({ facture: { ...d.facture!, payee: true } }))] as [typeof IcPdf, string, () => void]] : []),

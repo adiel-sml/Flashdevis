@@ -19,7 +19,8 @@ export function useDictee(onTexte: (texteFinal: string) => void) {
   const arreter = useCallback(() => { reco.current?.stop(); }, []);
   const demarrer = useCallback(() => {
     if (!Reco) { setErreur('La dictée n’est pas disponible sur ce navigateur. Utilisez le micro de votre clavier.'); return; }
-    const r = new Reco();
+    // même objet à chaque dictée : le navigateur ne redemande pas l'autorisation du micro à chaque toucher
+    const r = reco.current ?? new Reco();
     r.lang = 'fr-FR'; r.continuous = true; r.interimResults = true;
     r.onresult = e => {
       let prov = '';

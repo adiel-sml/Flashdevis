@@ -12,7 +12,7 @@ import { supprimerCompte } from '../lib/compte';
 import { enregistrerEntreprise, enregistrerTarifs, getEtat, id, useEtat } from '../lib/store';
 import { conformite, devisDuMois, QUOTA_GRATUIT } from '../lib/suivi';
 import { supabase } from '../lib/supabase';
-import { activerPush, couperPush, iosHorsAppli, pushActif, pushPossible, testerPush } from '../lib/push';
+import { activerPush, couperPush, iosHorsAppli, pushActif, pushPossible } from '../lib/push';
 import type { Entreprise, Tarif } from '../lib/types';
 import { messageUtilisateur } from '../lib/erreurs';
 import { toast } from '../lib/toast';
@@ -89,7 +89,7 @@ export default function Profil() {
 
 // Notifications push sur ce téléphone : prévenu dès qu'un client signe un devis
 function NotifsPush() {
-  const [actif, setActif] = useState<boolean | null>(null), [envoi, setEnvoi] = useState(false), [erreur, setErreur] = useState(''), [info, setInfo] = useState('');
+  const [actif, setActif] = useState<boolean | null>(null), [envoi, setEnvoi] = useState(false), [erreur, setErreur] = useState('');
   useEffect(() => { pushActif().then(setActif).catch(() => setActif(false)); }, []);
   if (!pushPossible() && !iosHorsAppli()) return null;
   async function basculer() {
@@ -104,9 +104,6 @@ function NotifsPush() {
           className={`relative h-7 w-12 shrink-0 rounded-full transition ${actif ? 'bg-[#f5a800]' : 'bg-[#d9d4ca]'}`}><span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${actif ? 'left-[22px]' : 'left-0.5'}`} /></button>}
       </div>
       {iosHorsAppli() && <p className="mt-2 text-[13px] text-gris">Sur iPhone, installez d’abord FlashDevis sur l’écran d’accueil (Partager, puis « Sur l’écran d’accueil »), puis activez les notifications depuis l’appli.</p>}
-      {actif && <button type="button" disabled={envoi} onClick={async () => { setEnvoi(true); setErreur(''); setInfo(''); const e = await testerPush(); if (e) toast(e); else toast('Notification envoyée : elle doit arriver dans quelques secondes.', 'ok'); setEnvoi(false); }}
-        className="mt-2 text-[13px] font-semibold underline">Envoyer une notification de test</button>}
-      {info && <p className="mt-2 text-[13px] text-gris">{info}</p>}
       {erreur && <p role="alert" className="mt-2 text-[13px] text-alerte">{erreur}</p>}
     </div>
   );

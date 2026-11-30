@@ -99,7 +99,7 @@ export default function Signature() {
             <h2 className="text-lg font-extrabold">Bon pour accord</h2>
             <input className="champ" placeholder="Votre nom" aria-label="Votre nom" autoComplete="name" value={nom} onChange={e => setNom(e.target.value)} maxLength={120} />
             <div>
-              <div className="mb-1 flex items-center justify-between"><span className="etiquette !mb-0">Votre signature</span>{trace && <button onClick={effacer} className="min-h-11 px-1 text-sm font-semibold text-gris">Effacer</button>}</div>
+              <div className="mb-1 flex items-center justify-between"><span className="etiquette !mb-0">Votre signature</span><button onClick={effacer} className={`min-h-11 px-1 text-sm font-semibold text-gris ${trace ? '' : 'invisible'}`} tabIndex={trace ? 0 : -1} aria-hidden={!trace}>Effacer</button></div>
               <canvas ref={toile} width={600} height={220} className="h-44 w-full touch-none rounded-xl border-2 border-dashed border-gris/40 bg-papier" aria-label="Zone de signature : signez avec le doigt" />
             </div>
             <button className="btn-primaire btn-grand w-full" disabled={envoi || nom.trim().length < 2 || !trace} onClick={signer}>{envoi ? 'Envoi…' : 'Signer le devis'}</button>

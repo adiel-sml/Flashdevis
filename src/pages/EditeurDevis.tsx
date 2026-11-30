@@ -45,10 +45,12 @@ export default function EditeurDevis() {
   const [choixClient, setChoixClient] = useState(false);
   // Fiche client de l'étape 2 : ouverte à l'arrivée s'il n'y a pas encore de client, puis seul l'artisan la ferme (pas à la première lettre tapée)
   const [ficheClient, setFicheClient] = useState(false);
+  const [cherche, setCherche] = useState('');
+  const [nouveau, setNouveau] = useState(false);   // nouveau client choisi dans « Pour qui ? » : sa fiche s'ouvre à l'étape 2 pour le téléphone et l'e-mail
   const [description, setDescription] = useState('');
   const [titre, setTitre] = useState(existant?.titre ?? '');
   const [client, setClient] = useState<Client>(existant?.client ?? (prerempli ? { nom: prerempli.nom, adresse: prerempli.adresse, email: prerempli.email, telephone: prerempli.telephone } : clientVide));
-  useEffect(() => { if (etape === 2) setFicheClient(!client.nom); }, [etape]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (etape === 2) setFicheClient(!client.nom || nouveau); }, [etape]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [lignes, setLignes] = useState<Ligne[]>(existant?.lignes ?? []);
   const [remarques, setRemarques] = useState(existant?.remarques ?? '');
   const [conseils, setConseils] = useState<string[]>([]);
@@ -170,17 +172,25 @@ export default function EditeurDevis() {
 
       <Feuille ouverte={choixClient} fermer={() => setChoixClient(false)}>
         <p className="mb-3 text-lg font-extrabold">Pour qui ?</p>
-        <input autoFocus className="champ" placeholder="Nom d’un nouveau client" value={client.nom} onChange={e => setClient({ ...client, nom: e.target.value })} onKeyDown={e => e.key === 'Enter' && setChoixClient(false)} />
-        <div className="mt-2"><ChampAdresse valeur={client.adresse} changer={adresse => setClient({ ...client, adresse })} placeholder="Adresse du chantier (facultatif)" /></div>
-        <button onClick={() => setChoixClient(false)} className="btn-primaire mt-3 w-full">Valider</button>
-        {connus.length > 0 && <>
-          <p className="lab mb-1 mt-5">Clients récents</p>
-          <ul>{connus.slice(0, 12).map(c => (
-            <li key={c.cle}><button onClick={() => { setClient({ nom: c.nom, adresse: c.adresse, email: c.email, telephone: c.telephone }); setChoixClient(false); }} className="flex w-full items-center gap-3 border-b border-[#f0ece4] py-2.5 text-left">
-              <Avatar nom={c.nom} taille="h-9 w-9 text-xs" /><span className="min-w-0"><b className="block truncate text-sm">{c.nom}</b><span className="block truncate text-xs text-gris">{c.adresse || `${c.devis.length} devis`}</span></span>
-            </button></li>
-          ))}</ul>
-        </>}
+        <input className="champ" placeholder="Rechercher ou saisir un nouveau client" value={cherche} onChange={e => setCherche(e.target.value)} aria-label="Client" />
+        {(() => {
+          const sans = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+          const q = sans(cherche), liste = connus.filter(c => !q || sans(`${c.nom} ${c.telephone} ${c.email}`).includes(q)).slice(0, 40);
+          const choisir = (c: (typeof connus)[number]) => { setClient({ nom: c.nom, adresse: c.adresse, email: c.email, telephone: c.telephone }); setNouveau(false); setCherche(''); setChoixClient(false); };
+          return <>
+            {q && !connus.some(c => sans(c.nom) === q) && <button onClick={() => { setClient({ ...clientVide, nom: cherche.trim() }); setNouveau(true); setCherche(''); setChoixClient(false); }}
+              className="mt-2 flex w-full items-center gap-3 rounded-[14px] border border-dashed border-gris/50 px-3 py-2.5 text-left text-sm"><IcPlus className="h-4 w-4 shrink-0" /><span>Nouveau client : <b>{cherche.trim()}</b></span></button>}
+            {liste.length > 0 && <>
+              <p className="lab mb-1 mt-4">{q ? 'Clients trouvés' : 'Vos clients'}</p>
+              <ul>{liste.map(c => (
+                <li key={c.cle}><button onClick={() => choisir(c)} className="flex w-full items-center gap-3 border-b border-[#f0ece4] py-2.5 text-left">
+                  <Avatar nom={c.nom} taille="h-9 w-9 text-xs" /><span className="min-w-0"><b className="block truncate text-sm">{c.nom}</b><span className="block truncate text-xs text-gris">{[c.telephone, c.email, c.adresse].filter(Boolean).join(' · ') || `${c.devis.length} devis`}</span></span>
+                </button></li>
+              ))}</ul>
+            </>}
+            {!q && !connus.length && <p className="mt-3 text-sm text-gris">Saisissez le nom de votre client.</p>}
+          </>;
+        })()}
       </Feuille>
     </div>
   );
