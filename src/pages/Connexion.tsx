@@ -26,13 +26,6 @@ export default function Connexion() {
     setCode(v);
     if (!verif && chiffres.length >= 6 && chiffres.length - avant >= 4) verifier(undefined, chiffres);
   }
-  async function coller() {
-    setErreur('');
-    try {
-      const m = (await navigator.clipboard.readText()).match(/\d[\d ]{4,10}\d/);
-      if (m) { setCode(m[0]); verifier(undefined, m[0]); } else setErreur('Aucun code dans le presse-papiers. Copiez le code depuis l’e-mail, puis réessayez.');
-    } catch { setErreur('Collage refusé : touchez la case du code, puis « Coller ».'); }
-  }
 
   async function envoyer(ev: React.FormEvent) {
     ev.preventDefault(); setEtat('envoi'); setErreur('');
@@ -47,11 +40,10 @@ export default function Connexion() {
         {etat === 'envoye' ? (
           <div className="mt-10">
             <h1 className="titre-page">Regardez vos e-mails</h1>
-            <p className="mt-2 text-encre-600">Un e-mail vient de partir vers <b>{email}</b>. Touchez le code proposé au-dessus du clavier, ou copiez-le depuis l’e-mail : il se valide tout seul.</p>
+            <p className="mt-2 text-encre-600">Un e-mail vient de partir vers <b>{email}</b>. Copiez le code de l’e-mail (il apparaît aussi dans la notification), puis touchez la case et « Coller » : il se valide tout seul.</p>
             <form onSubmit={verifier} className="mt-6 space-y-3">
               <input autoFocus required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,12}" maxLength={12} placeholder="Code reçu" aria-label="Code reçu par e-mail"
                 className="champ text-center text-2xl font-bold tracking-[.3em]" value={code} onChange={e => saisir(e.target.value)} />
-              {'clipboard' in navigator && 'readText' in navigator.clipboard && <button type="button" onClick={coller} disabled={verif} className="btn-secondaire w-full">Coller le code</button>}
               <button className="btn-primaire btn-grand w-full" disabled={verif || code.replace(/\D/g, '').length < 6}>{verif ? 'Vérification…' : 'Me connecter'}</button>
               {erreur && <p role="alert" className="text-sm text-alerte">{erreur}</p>}
             </form>
