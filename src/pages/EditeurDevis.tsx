@@ -1,5 +1,5 @@
 // Création d'un devis en trois temps : 1. dicter (on parle, c'est tout), 2. vérifier les lignes, 3. envoyer (sur la fiche du devis).
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Avatar, Feuille } from '../components/Elements';
 import { IcClavier, IcCorbeille, IcFermer, IcMicro, IcPdf, IcPlus, IcRetour } from '../components/Icones';
@@ -41,9 +41,12 @@ export default function EditeurDevis() {
   const [mode, setMode] = useState<'dicter' | 'ecrire' | 'importer'>('dicter');
   const clavier = mode === 'ecrire';
   const [choixClient, setChoixClient] = useState(false);
+  // Fiche client de l'étape 2 : ouverte à l'arrivée s'il n'y a pas encore de client, puis seul l'artisan la ferme (pas à la première lettre tapée)
+  const [ficheClient, setFicheClient] = useState(false);
   const [description, setDescription] = useState('');
   const [titre, setTitre] = useState(existant?.titre ?? '');
   const [client, setClient] = useState<Client>(existant?.client ?? (prerempli ? { nom: prerempli.nom, adresse: prerempli.adresse, email: prerempli.email, telephone: prerempli.telephone } : clientVide));
+  useEffect(() => { if (etape === 2) setFicheClient(!client.nom); }, [etape]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [lignes, setLignes] = useState<Ligne[]>(existant?.lignes ?? []);
   const [remarques, setRemarques] = useState(existant?.remarques ?? '');
   const [conseils, setConseils] = useState<string[]>([]);
@@ -192,7 +195,7 @@ export default function EditeurDevis() {
 
       <input aria-label="Objet du devis" className="mt-3 w-full bg-transparent text-2xl font-extrabold tracking-tight outline-none placeholder:text-[#b3ad9f]" value={titre} onChange={e => setTitre(e.target.value)} placeholder="Objet du devis" />
 
-      <details className="group mt-3 rounded-2xl border border-trait bg-white" open={!client.nom}>
+      <details className="group mt-3 rounded-2xl border border-trait bg-white" open={ficheClient} onToggle={e => setFicheClient(e.currentTarget.open)}>
         <summary className="flex cursor-pointer list-none items-center gap-2.5 px-3.5 py-3 text-sm">
           {client.nom ? <Avatar nom={client.nom} taille="h-[30px] w-[30px] text-xs" /> : <span className="grid h-[30px] w-[30px] place-items-center rounded-[9px] border border-dashed border-gris/50 text-gris"><IcPlus className="h-4 w-4" /></span>}
           <span className="min-w-0 flex-1"><b className="block truncate">{client.nom || 'Client'}</b><span className="block truncate text-xs text-gris">{[client.adresse, client.telephone, client.email].filter(Boolean).join(' · ') || 'Nom, adresse du chantier, contact'}</span></span>
