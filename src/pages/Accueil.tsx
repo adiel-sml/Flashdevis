@@ -64,7 +64,7 @@ export default function Accueil() {
           <h2 className="text-[28px] font-extrabold tracking-tight">Tarifs</h2>
           <div className="mt-8 grid max-w-3xl gap-4 sm:grid-cols-2">
             <div className="rounded-2xl border border-white/15 p-6"><p className="font-semibold text-[#b9bfca]">Découverte</p><p className="mt-2 text-4xl font-extrabold">0 €</p><p className="mt-3 text-[#b9bfca]">3 devis par mois, signature en ligne, factures.</p></div>
-            <div className="rounded-2xl border-2 border-flash-500 p-6"><p className="font-semibold text-flash-400">Pro</p><p className="mt-2 text-4xl font-extrabold">12 €<span className="text-base font-medium text-[#b9bfca]"> HT par mois</span></p><p className="mt-3 text-[#d6dae2]">Devis illimités. 14 jours d’essai, sans engagement.</p></div>
+            <div className="rounded-2xl border-2 border-flash-500 p-6"><p className="font-semibold text-flash-400">Pro</p><p className="mt-2 text-4xl font-extrabold">12 €<span className="text-base font-medium text-[#b9bfca]"> par mois</span></p><p className="mt-3 text-[#d6dae2]">Devis illimités. 14 jours d’essai, sans engagement.</p><p className="mt-2 text-xs text-[#9aa1ad]">TVA non applicable, art. 293 B du CGI.</p></div>
           </div>
           <Link to="/app" className="btn-primaire btn-grand mt-8 w-full sm:w-auto sm:px-8">Commencer</Link>
         </div>
