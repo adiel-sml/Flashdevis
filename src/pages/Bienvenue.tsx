@@ -37,7 +37,7 @@ export default function Bienvenue() {
         {n > 0 ? <button onClick={() => setN(n - 1)} className="-ml-1 inline-flex min-h-11 items-center gap-1 px-1 text-sm font-semibold text-gris"><IcRetour className="h-5 w-5" />Retour</button> : <span />}
         <button onClick={plusTard} className="min-h-11 px-1 text-sm font-semibold text-gris">Plus tard</button>
       </div>
-      <div className="mb-5 mt-2 flex gap-1.5" aria-label={`Étape ${n + 1} sur 3`}>{[0, 1, 2].map(i => <span key={i} className={`h-1 flex-1 rounded ${i <= n ? 'bg-encre-900' : 'bg-trait'}`} />)}</div>
+      <div className="mb-5 mt-2 flex gap-1.5" role="img" aria-label={`Étape ${n + 1} sur 3`}>{[0, 1, 2].map(i => <span key={i} className={`h-1 flex-1 rounded ${i <= n ? 'bg-encre-900' : 'bg-trait'}`} />)}</div>
 
       {n === 0 && <>
         <h1 className="titre-page">Votre entreprise</h1>

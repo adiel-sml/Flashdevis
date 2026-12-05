@@ -21,7 +21,7 @@ const nombre = (v: string) => { const n = Number(v.replace(',', '.')); return Nu
 const clientVide: Client = { nom: '', adresse: '', email: '', telephone: '' };
 
 function Etapes({ n }: { n: 1 | 2 }) {
-  return <div className="my-3.5 flex gap-1.5" aria-label={`Étape ${n} sur 3`}>{[1, 2, 3].map(i => <span key={i} className={`h-1 flex-1 rounded ${i <= n ? 'bg-encre-900' : 'bg-trait'}`} />)}</div>;
+  return <div className="my-3.5 flex gap-1.5" role="img" aria-label={`Étape ${n} sur 3`}>{[1, 2, 3].map(i => <span key={i} className={`h-1 flex-1 rounded ${i <= n ? 'bg-encre-900' : 'bg-trait'}`} />)}</div>;
 }
 
 export default function EditeurDevis() {
@@ -120,7 +120,7 @@ export default function EditeurDevis() {
     <div className="flex min-h-[calc(100dvh-2rem)] flex-col">
       <div className="mt-1 flex items-center justify-between">
         <button onClick={quitter} aria-label="Fermer" className="-ml-1 p-1"><IcFermer /></button>
-        <span className="text-sm font-semibold text-gris">Nouveau devis</span>
+        <h1 className="text-sm font-semibold text-gris">Nouveau devis</h1>
         <span className="w-8" />
       </div>
       <Etapes n={1} />
@@ -144,11 +144,11 @@ export default function EditeurDevis() {
           <input type="file" accept="application/pdf,image/*" className="sr-only" disabled={chargement} onChange={ev => { const f = ev.target.files?.[0]; ev.target.value = ''; if (f) importer(f); }} />
         </label>
       ) : clavier ? (
-        <textarea autoFocus className="mt-5 min-h-48 w-full resize-none bg-transparent text-[21px] font-semibold leading-snug tracking-tight outline-none placeholder:text-[#b3ad9f]" value={description} onChange={e => setDescription(e.target.value)} maxLength={2000}
+        <textarea autoFocus className="mt-5 min-h-48 w-full resize-none bg-transparent text-[21px] font-semibold leading-snug tracking-tight outline-none placeholder:text-[#6f6a5e]" value={description} onChange={e => setDescription(e.target.value)} maxLength={2000}
           placeholder="Salle de bain 6 m², dépose de l’ancien carrelage, faïence fournie et posée…" />
       ) : (
-        <p className={`mt-5 min-h-28 text-[21px] font-semibold leading-snug tracking-tight ${texte ? '' : 'text-[#b3ad9f]'}`}>
-          {description}{dictee.provisoire && <span className="text-[#b3ad9f]"> {dictee.provisoire}</span>}
+        <p className={`mt-5 min-h-28 text-[21px] font-semibold leading-snug tracking-tight ${texte ? '' : 'text-[#6f6a5e]'}`}>
+          {description}{dictee.provisoire && <span className="text-[#6f6a5e]"> {dictee.provisoire}</span>}
           {!texte && 'Décrivez le chantier comme à un collègue : surfaces, matériaux, fournitures, dépose…'}
         </p>
       )}
@@ -200,12 +200,12 @@ export default function EditeurDevis() {
     <div>
       <div className="mt-1 flex items-center justify-between">
         <button onClick={() => (existant ? quitter() : setEtape(1))} className="-ml-1 inline-flex items-center gap-1 p-1 text-sm font-semibold text-gris"><IcRetour className="h-5 w-5" />{existant ? 'Annuler' : 'Dicter'}</button>
-        <span className="text-sm font-semibold text-gris">{existant ? existant.numero : '2 · Vérifier'}</span>
+        <h1 className="text-sm font-semibold text-gris">{existant ? `Modifier le devis ${existant.numero}` : "2 · Vérifier"}</h1>
         <span className="w-16" />
       </div>
       {!existant && <Etapes n={2} />}
 
-      <input aria-label="Objet du devis" className="mt-3 w-full bg-transparent text-2xl font-extrabold tracking-tight outline-none placeholder:text-[#b3ad9f]" value={titre} onChange={e => setTitre(e.target.value)} placeholder="Objet du devis" />
+      <input aria-label="Objet du devis" className="mt-3 w-full bg-transparent text-2xl font-extrabold tracking-tight outline-none placeholder:text-[#6f6a5e]" value={titre} onChange={e => setTitre(e.target.value)} placeholder="Objet du devis" />
 
       <details className="group mt-3 rounded-2xl border border-trait bg-white" open={ficheClient} onToggle={e => setFicheClient(e.currentTarget.open)}>
         <summary className="flex cursor-pointer list-none items-center gap-2.5 px-3.5 py-3 text-sm">

@@ -35,6 +35,7 @@ export default function Accueil() {
         <Link to="/app" className="btn-secondaire">Se connecter</Link>
       </header>
 
+      <main>
       <section className="mx-auto grid max-w-5xl items-center gap-10 px-5 pb-16 pt-6 md:grid-cols-2 md:pt-14">
         <div>
           <h1 className="text-[40px] font-extrabold leading-[1.05] tracking-tight sm:text-[54px]">Le devis prêt avant de quitter le chantier.</h1>
@@ -69,6 +70,7 @@ export default function Accueil() {
           <Link to="/app" className="btn-primaire btn-grand mt-8 w-full sm:w-auto sm:px-8">Commencer</Link>
         </div>
       </section>
+      </main>
       <PiedLegal />
     </div>
   );

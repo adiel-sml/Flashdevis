@@ -22,7 +22,7 @@ const prenom = (d: Devis) => d.client.nom || 'le client';
 function Frise({ d }: { d: Devis }) {
   const e = etape(d), r = RANG[e], fini = e === 'payee';
   return (
-    <div className="mt-5" aria-label={`Étape : ${ETAPES[r]}`}>
+    <div className="mt-5" role="img" aria-label={`Étape : ${ETAPES[r]}`}>
       <div className="flex items-center">
         {ETAPES.map((_, i) => <span key={i} className="contents">
           {i > 0 && <span className={`h-0.5 flex-1 ${i <= r ? 'bg-encre-900' : 'bg-trait'}`} />}

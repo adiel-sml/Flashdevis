@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import './index.css';
+import '@fontsource-variable/inter';
 import './lib/maj';
 import Accueil from './pages/Accueil';
 import Cadre from './components/Cadre';
@@ -29,7 +30,7 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/" element={<Accueil />} />
         <Route path="/s/:jeton" element={<Signature />} />
         <Route path="/connexion" element={<Connexion />} />
-        {['/mentions-legales', '/conditions', '/confidentialite'].map(p => <Route key={p} path={p} element={<Legal />} />)}
+        {['/mentions-legales', '/conditions', '/confidentialite', '/cookies'].map(p => <Route key={p} path={p} element={<Legal />} />)}
         <Route path="/app" element={<Cadre />}>
           <Route index element={<TableauDeBord />} />
           <Route path="bienvenue" element={<Bienvenue />} />

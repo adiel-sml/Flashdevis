@@ -1,0 +1,16 @@
+# FlashDevis
+
+> Application web (PWA) française pour artisans et indépendants : on dicte ou on tape la description d'un chantier, l'assistant rédige le devis, le client le signe en ligne, puis le devis devient une facture suivie jusqu'au paiement, avec relances automatiques.
+
+- Public : professionnels (artisans du bâtiment, dépanneurs, indépendants), en France.
+- Offres : Découverte gratuite (3 devis par mois) ; Pro à 12 € par mois, devis et factures illimités, 14 jours d'essai gratuit, sans engagement. TVA non applicable, art. 293 B du CGI.
+- Fonctions : dictée vocale, import d'un ancien devis (PDF ou photo), signature électronique par lien, acompte, conversion en facture, suivi du paiement, relances, export, notifications.
+- Éditeur : Opsvera (Adiel Sanga, entrepreneur individuel), Marseille. Contact : contact@opsvera.fr
+
+## Pages
+
+- [Accueil](https://flashdevis.opsvera.fr/) : présentation et tarifs
+- [Conditions générales](https://flashdevis.opsvera.fr/conditions)
+- [Politique de confidentialité](https://flashdevis.opsvera.fr/confidentialite)
+- [Politique des cookies](https://flashdevis.opsvera.fr/cookies)
+- [Mentions légales](https://flashdevis.opsvera.fr/mentions-legales)
