@@ -18,7 +18,7 @@ html { -webkit-text-size-adjust: 100%; }
   .puce { @apply inline-flex min-h-11 items-center rounded-full border border-trait bg-white px-4 text-sm font-semibold; }
   .puce-on { @apply border-encre-900 bg-encre-900 text-white; }
   .carte { @apply rounded-2xl border border-trait bg-white p-4; }
-  .champ { @apply min-h-12 w-full rounded-xl border border-trait bg-white px-3.5 text-[15px] text-encre-900 outline-none placeholder:text-gris/70 focus:border-encre-900 focus:ring-2 focus:ring-flash-100; }
+  .champ { @apply min-h-12 w-full rounded-xl border border-trait bg-white px-3.5 text-[15px] text-encre-900 outline-none placeholder:text-gris focus:border-encre-900 focus:ring-2 focus:ring-flash-100; }
   textarea.champ { @apply py-3; }
   .etiquette { @apply mb-1 block text-[13px] font-semibold text-encre-600; }
   .lab { @apply text-xs font-semibold uppercase tracking-[.06em] text-gris; }

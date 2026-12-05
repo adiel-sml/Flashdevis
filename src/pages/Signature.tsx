@@ -1,7 +1,7 @@
 // Page publique où le client consulte et signe le devis, par le lien secret reçu (sans compte).
 // Avec Supabase, le client ne voit que ce devis via la fonction devis_public ; en mode démo, le devis est lu dans ce navigateur.
 import { useEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { Logo } from '../components/Cadre';
 import { euros, totalLigne, totaux } from '../lib/calcul';
 import { enregistrerDevis, getEtat, noterOuverture } from '../lib/store';
@@ -86,7 +86,7 @@ export default function Signature() {
   }
 
   return (
-    <div className="min-h-screen bg-papier pb-10">
+    <main className="min-h-screen bg-papier pb-10">
       <div className="mx-auto max-w-lg space-y-4 px-5 pt-6">
         {connecte && <p className="mb-3 rounded-xl bg-creme px-3 py-2 text-[12.5px] text-encre-600">Vous êtes connecté à FlashDevis sur ce navigateur : si ce devis est le vôtre, cette ouverture n’est pas comptée comme une consultation du client.</p>}
         <p className="text-[13px] font-semibold text-gris">{vue.entreprise} · devis {vue.numero}</p>
@@ -107,11 +107,12 @@ export default function Signature() {
             </div>
             <button className="btn-primaire btn-grand w-full" disabled={envoi || nom.trim().length < 2 || !trace} onClick={signer}>{envoi ? 'Envoi…' : 'Signer le devis'}</button>
             {erreur && <p role="alert" className="text-sm text-alerte">{erreur}</p>}
-            <p className="text-xs text-gris">En signant, vous acceptez ce devis et ses conditions.</p>
+            <p className="text-xs text-gris">En signant, vous acceptez ce devis et ses conditions. Votre nom et votre signature sont transmis à {vue.entreprise} avec la date (<Link to="/confidentialite" className="underline">confidentialité</Link>).</p>
           </section>
         )}
         <p className="pt-2 text-center"><Logo /></p>
+        <p className="text-center text-xs text-gris"><Link to="/mentions-legales" className="underline">Mentions légales</Link> · <Link to="/confidentialite" className="underline">Confidentialité</Link></p>
       </div>
-    </div>
+    </main>
   );
 }

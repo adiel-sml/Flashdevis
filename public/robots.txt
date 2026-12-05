@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /app
+Disallow: /s/
+Disallow: /api/
+
+Sitemap: https://flashdevis.opsvera.fr/sitemap.xml
